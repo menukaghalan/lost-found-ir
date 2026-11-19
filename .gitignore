@@ -7,3 +7,5 @@ venv/
 webapp/uploads/
 .env
 .DS_Store
+results_quick/
+figures_quick/

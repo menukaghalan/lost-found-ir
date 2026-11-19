@@ -9,7 +9,7 @@ All experiments for the report.  Run from the repo root:  python scripts/run_exp
  E6  learning-to-rank: 5-fold cross-validation (grouped by query), 3 learners, feature-group ablation
  E7  generalisation: everything re-evaluated on a HELD-OUT collection generated with a different seed
      (the LTR model is trained on the main collection only)
-Writes results/*.csv, results/summary.json, results/examples.md, figures/*.png, models/ranker.txt
+Writes results/*.csv (results_quick/ and figures_quick/ with --quick), results/summary.json, results/examples.md, figures/*.png, models/ranker.txt
 """
 import csv, itertools, json, os, sys, time
 from collections import defaultdict
@@ -31,7 +31,8 @@ import data_gen                                                  # noqa: E402
 
 QUICK = "--quick" in sys.argv
 K, DEPTH = 5, 100
-for d in ("results", "figures", "models"):
+RES, FIG = ("results_quick", "figures_quick") if QUICK else ("results", "figures")   # quick runs never touch committed outputs
+for d in (RES, FIG, "models"):
     os.makedirs(d, exist_ok=True)
 T0 = time.time()
 
@@ -88,7 +89,7 @@ def label(tok, stem, stop, model):
 
 
 def write_csv(name, rows):
-    with open(f"results/{name}.csv", "w", newline="") as fh:
+    with open(f"{RES}/{name}.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
@@ -307,7 +308,7 @@ for q in gain:
     true = [d for d, g in qrels[q].items() if g == 2][0]
     ex.append(f"\n## {q}\n**Lost:** {qmap[q]['text']}\n\n**True match {true}:** {doc_by_id[true]['text']}\n\n"
               f"MRR text pipeline {perq[bkey][q]['MRR']:.2f} -> LTR {perq[('ltr', 'binary')][q]['MRR']:.2f}\n")
-open("results/examples.md", "w").write("".join(ex))
+open(f"{RES}/examples.md", "w").write("".join(ex))
 
 # =========================================================== figures
 plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False})
@@ -321,7 +322,7 @@ for i, r in enumerate(order):
 ax.tick_params(axis="y", labelsize=7)
 ax.set_xlabel("NDCG@5")
 ax.set_title("E1: all 36 configurations  (blue = attribute-aware, gold = char 3-gram, grey = standard)")
-fig.tight_layout(); fig.savefig("figures/fig1_all_configs.png", dpi=170); plt.close()
+fig.tight_layout(); fig.savefig(f"{FIG}/fig1_all_configs.png", dpi=170); plt.close()
 
 fig, axes = plt.subplots(1, 4, figsize=(13, 3.6), sharey=True)
 for ax, (f, levels) in zip(axes, factors.items()):
@@ -332,7 +333,7 @@ for ax, (f, levels) in zip(axes, factors.items()):
     ax.set_xticks(x); ax.set_xticklabels(["P@5", "R@5", "MRR", "NDCG@5"], fontsize=8)
     ax.set_title(f); ax.legend(fontsize=7, frameon=False)
 fig.suptitle("E2: main effect of each design choice (mean over all other factors)")
-fig.tight_layout(); fig.savefig("figures/fig2_main_effects.png", dpi=170); plt.close()
+fig.tight_layout(); fig.savefig(f"{FIG}/fig2_main_effects.png", dpi=170); plt.close()
 
 grid = np.array([[next(s for s in sweep if s["k1"] == a and s["b"] == b)["NDCG5"] for b in bs] for a in k1s])
 fig, ax = plt.subplots(figsize=(5.6, 4.2))
@@ -343,7 +344,7 @@ for i in range(len(k1s)):
     for j in range(len(bs)):
         ax.text(j, i, f"{grid[i, j]:.3f}", ha="center", va="center", fontsize=7,
                 color="white" if grid[i, j] > grid.mean() else "black")
-fig.colorbar(im); fig.tight_layout(); fig.savefig("figures/fig3_bm25_sweep.png", dpi=170); plt.close()
+fig.colorbar(im); fig.tight_layout(); fig.savefig(f"{FIG}/fig3_bm25_sweep.png", dpi=170); plt.close()
 
 fig, ax = plt.subplots(figsize=(9, 4))
 names = [h["system"].split(":")[0].replace("Learning-to-rank (LightGBM, 5-fold CV)", "Learning-to-rank")
@@ -357,13 +358,13 @@ for j, (met, c) in enumerate([("MRR", "#A0AEC0"), ("NDCG@5", "#2B6CB0"), ("Succe
 ax.set_xticks(x); ax.set_xticklabels(["Baseline\n(Std, TF-IDF)", "Best text\n(Attr, BM25)", "+ date prior",
                                        "Learning\nto rank"])
 ax.set_ylim(0, 1.05); ax.legend(frameon=False, ncol=3); ax.set_title("Headline: each stage of the system")
-fig.tight_layout(); fig.savefig("figures/fig4_headline.png", dpi=170); plt.close()
+fig.tight_layout(); fig.savefig(f"{FIG}/fig4_headline.png", dpi=170); plt.close()
 
 fig, ax = plt.subplots(figsize=(6.5, 5))
 top = imp[:15][::-1]
 ax.barh([f for f, _ in top], [g for _, g in top], color="#2B6CB0")
 ax.set_xlabel("total gain"); ax.set_title("E6: what the ranker relies on (LightGBM gain)")
-fig.tight_layout(); fig.savefig("figures/fig5_feature_importance.png", dpi=170); plt.close()
+fig.tight_layout(); fig.savefig(f"{FIG}/fig5_feature_importance.png", dpi=170); plt.close()
 
 fig, ax = plt.subplots(figsize=(7, 3.6))
 ax.barh([a["features"] for a in abl][::-1], [a["NDCG@5"] for a in abl][::-1],
@@ -371,7 +372,7 @@ ax.barh([a["features"] for a in abl][::-1], [a["NDCG@5"] for a in abl][::-1],
 for i, a in enumerate(abl[::-1]):
     ax.text(a["NDCG@5"] + 0.005, i, f"{a['NDCG@5']:.3f}", va="center", fontsize=8)
 ax.set_xlabel("NDCG@5 (5-fold CV)"); ax.set_title("E6: feature-group ablation"); ax.set_xlim(0, 1)
-fig.tight_layout(); fig.savefig("figures/fig6_ablation.png", dpi=170); plt.close()
+fig.tight_layout(); fig.savefig(f"{FIG}/fig6_ablation.png", dpi=170); plt.close()
 
 # Success@k curves
 def ranks_of(run_fn):
@@ -401,12 +402,12 @@ for (nm, rk), c in zip(curves.items(), ["#A0AEC0", "#2B6CB0", "#C05621"]):
 ax.axvline(5, ls="--", c="gray", lw=0.8); ax.set_xticks([1, 5, 10, 15, 20]); ax.set_ylim(0, 1)
 ax.set_xlabel("k (items a staff member checks)"); ax.set_ylabel("Success@k")
 ax.legend(frameon=False, fontsize=8); ax.set_title("How many items must be checked to find the owner's item?")
-fig.tight_layout(); fig.savefig("figures/fig7_success_at_k.png", dpi=170); plt.close()
+fig.tight_layout(); fig.savefig(f"{FIG}/fig7_success_at_k.png", dpi=170); plt.close()
 
 summary = dict(headline=headline, heldout=held, best_text_config=best["config"], ltr=ltr_rows,
                pool_recall=float(np.mean([any(g == 2 for g in FEAT[q][2]) for q in qids])),
                n_queries=len(qids), n_docs=len(docs), runtime_s=round(time.time() - T0, 1))
-json.dump(summary, open("results/summary.json", "w"), indent=2)
+json.dump(summary, open(f"{RES}/summary.json", "w"), indent=2)
 if not QUICK:
     json.dump(dict(features=FEATURES, trained_on=f"{len(qids)} queries / {len(docs)} found items (seed 42)",
                    objective="binary (P(true match))", rounds=ROUNDS, params=LGB_COMMON,
