@@ -1,0 +1,134 @@
+{
+  "headline": [
+    {
+      "system": "Baseline: Std tokenizer, TF-IDF",
+      "P@5": 0.1185,
+      "R@5": 0.2028,
+      "F1@5": 0.1405,
+      "Success@1": 0.1925,
+      "Success@5": 0.4275,
+      "MRR": 0.3115,
+      "NDCG@5": 0.2555,
+      "MAP": 0.1798
+    },
+    {
+      "system": "Best text pipeline: Attr|Stem|Stop|BM25",
+      "P@5": 0.176,
+      "R@5": 0.3079,
+      "F1@5": 0.2101,
+      "Success@1": 0.35,
+      "Success@5": 0.63,
+      "MRR": 0.4792,
+      "NDCG@5": 0.3982,
+      "MAP": 0.2757
+    },
+    {
+      "system": "+ date filter + recency prior",
+      "P@5": 0.2625,
+      "R@5": 0.4378,
+      "F1@5": 0.3079,
+      "Success@1": 0.465,
+      "Success@5": 0.7825,
+      "MRR": 0.6078,
+      "NDCG@5": 0.5384,
+      "MAP": 0.4142
+    },
+    {
+      "system": "Learning-to-rank (LightGBM, 5-fold CV)",
+      "P@5": 0.4165,
+      "R@5": 0.6491,
+      "F1@5": 0.4772,
+      "Success@1": 0.84,
+      "Success@5": 0.9525,
+      "MRR": 0.8921,
+      "NDCG@5": 0.812,
+      "MAP": 0.6315
+    }
+  ],
+  "heldout": [
+    {
+      "system": "Baseline: Std tokenizer, TF-IDF",
+      "P@5": 0.1305,
+      "R@5": 0.2181,
+      "F1@5": 0.1481,
+      "Success@1": 0.2225,
+      "Success@5": 0.465,
+      "MRR": 0.3412,
+      "NDCG@5": 0.2817,
+      "MAP": 0.1904
+    },
+    {
+      "system": "Best text pipeline: Attr|Stem|Stop|BM25",
+      "P@5": 0.1745,
+      "R@5": 0.2834,
+      "F1@5": 0.1974,
+      "Success@1": 0.3775,
+      "Success@5": 0.6275,
+      "MRR": 0.4893,
+      "NDCG@5": 0.3981,
+      "MAP": 0.2692
+    },
+    {
+      "system": "+ date filter + recency prior",
+      "P@5": 0.274,
+      "R@5": 0.4151,
+      "F1@5": 0.3022,
+      "Success@1": 0.48,
+      "Success@5": 0.77,
+      "MRR": 0.6065,
+      "NDCG@5": 0.5314,
+      "MAP": 0.4044
+    },
+    {
+      "system": "Learning-to-rank (trained on main collection only)",
+      "P@5": 0.4475,
+      "R@5": 0.6276,
+      "F1@5": 0.4816,
+      "Success@1": 0.84,
+      "Success@5": 0.935,
+      "MRR": 0.8842,
+      "NDCG@5": 0.809,
+      "MAP": 0.616
+    }
+  ],
+  "best_text_config": "Attr|Stem|Stop|BM25",
+  "ltr": [
+    {
+      "system": "Logistic regression (all features)",
+      "P@5": 0.398,
+      "R@5": 0.6279,
+      "F1@5": 0.4584,
+      "Success@1": 0.815,
+      "Success@5": 0.9475,
+      "MRR": 0.8765,
+      "NDCG@5": 0.79,
+      "MAP": 0.608
+    },
+    {
+      "system": "LambdaMART (LightGBM lambdarank)",
+      "P@5": 0.462,
+      "R@5": 0.7009,
+      "F1@5": 0.524,
+      "Success@1": 0.8175,
+      "Success@5": 0.9525,
+      "MRR": 0.8777,
+      "NDCG@5": 0.8389,
+      "MAP": 0.6891
+    },
+    {
+      "system": "LightGBM binary classifier",
+      "P@5": 0.4165,
+      "R@5": 0.6491,
+      "F1@5": 0.4772,
+      "Success@1": 0.84,
+      "Success@5": 0.9525,
+      "MRR": 0.8921,
+      "NDCG@5": 0.812,
+      "MAP": 0.6315
+    }
+  ],
+  "pool_recall": 0.9525,
+  "n_queries": 400,
+  "n_docs": 2000,
+  "runtime_s": 65.4
+}

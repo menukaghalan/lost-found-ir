@@ -1,0 +1,13 @@
+tokenizer,stemming,stopwords,vocabulary,avg_doc_len,postings
+standard,False,False,545,19.2,36507
+standard,False,True,520,12.4,24636
+standard,True,False,531,19.2,36497
+standard,True,True,506,12.4,24626
+char3,False,False,1413,82.8,155010
+char3,False,True,1389,65.5,125252
+char3,True,False,1352,74.5,140370
+char3,True,True,1329,57.8,111805
+attribute,False,False,617,21.8,41554
+attribute,False,True,593,15.1,29701
+attribute,True,False,605,21.8,41544
+attribute,True,True,581,15.1,29691

@@ -1,0 +1,4 @@
+system,P@5,R@5,F1@5,Success@1,Success@5,MRR,NDCG@5,MAP
+Logistic regression (all features),0.398,0.6279,0.4584,0.815,0.9475,0.8765,0.79,0.608
+LambdaMART (LightGBM lambdarank),0.462,0.7009,0.524,0.8175,0.9525,0.8777,0.8389,0.6891
+LightGBM binary classifier,0.4165,0.6491,0.4772,0.84,0.9525,0.8921,0.812,0.6315
