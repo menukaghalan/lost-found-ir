@@ -217,14 +217,16 @@ pytest -q                              # 22 unit + end-to-end tests
 `render.yaml` is a Render Blueprint already set to the **free plan** and the **`br2`** branch.
 
 1. Sign in at [render.com](https://render.com) with GitHub.
-2. Click the **Deploy to Render** button at the top of this README (or *New → Blueprint* and pick this repo).
+2. *New → Blueprint* and pick this repo (or click the **Deploy to Render** button at the top of this README).
 3. Wait for the Docker build (~5 minutes the first time). Render health-checks `/api/health`.
 4. Your app is live at `https://<service-name>.onrender.com`. The staff PIN is generated: find it under
    *Environment → `STAFF_PIN`* (or set your own there).
 
-If the repo isn't under your GitHub account and Render can't see it: *New → Web Service → Public Git Repository*,
-paste `https://github.com/menukaghalan/lost-found-ir`, branch `br2`, runtime **Docker**, instance **Free**, add
-environment variables `STAFF_PIN` and `SECRET_KEY`, and set the health check path to `/api/health`.
+**This repository is private**, so Render can only see it through the Render GitHub app, and only the repo owner
+(or an org admin) can grant that. Either the owner signs in to Render and does the steps above, or the owner adds
+this repo under *GitHub → Settings → Applications → Render → Repository access*. Making the repo public also works:
+then anyone can use *New → Web Service → Public Git Repository* with branch `br2`, runtime **Docker**, instance
+**Free**, environment variables `STAFF_PIN` and `SECRET_KEY`, and health check path `/api/health`.
 
 **Free-plan behaviour:** the service sleeps after 15 minutes without traffic, and the SQLite file lives on the
 container's disk, so every restart or redeploy re-seeds a fresh demo semester. For a permanent deployment, change
