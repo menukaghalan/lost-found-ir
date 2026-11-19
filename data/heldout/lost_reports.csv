@@ -1,0 +1,401 @@
+qid,date,text,type,color,brand,loc
+L000,2026-09-13,"Please help! Lost a calculator - black, Casio brand - somewhere around Bernhard Center on 9/13/2026. Name scratched on the back.",calculator,black,Casio,bernhard
+L001,2026-11-09,Black winter coat lost Monday Nov 9 near Miller Auditorium. Brand Columbia. Size medium.,jacket,black,Columbia,miller
+L002,2026-10-02,"Missing black Dell phone charger, last seen bus stop (a study room) on 10/2/2026. Identifying detail: frayed cable end.",charger,black,Dell,bus
+L003,2026-11-14,Lost my light blue HP calculator at Wood on 11/14. Detail: TI-84 Plus.,calculator,blue,HP,wood
+L004,2026-09-11,"Missing black Kate Spade wallet, last seen Kohrman (the computer lab) on Friday Sep 11. Identifying detail: leather, worn edges.",wallet,black,Kate Spade,kohrman
+L005,2026-11-05,Lost my navy Columbia gloves at Parkview campus on 11/5/2026. Detail: only the left glove.,gloves,navy,Columbia,floyd
+L006,2026-09-20,Lost my black Ray-Ban prescription glasses at Wood on 09/20. Detail: round frames.,glasses,black,Ray-Ban,wood
+L007,2026-10-09,I think I left my pink smartwatch in a lecture hall of campus bus around October 9. It's a Fitbit (sport band).,watch,pink,Fitbit,bus
+L008,2026-10-15,"Missing black Apple iPad, last seen Dunbar (a table by the window) on Oct 15. Identifying detail: cracked screen protector.",tablet,black,Apple,dunbar
+L009,2026-10-21,Lost my gray Samsung iPad at the Bernhard on Oct 21. Detail: cracked screen protector.,tablet,gray,Samsung,bernhard
+L010,2026-11-04,Lost my black Apple AirPods at Schneider on Nov 4. Detail: left earbud only.,headphones,black,Apple,schneider
+L011,2026-09-16,"I think I left my black wallet in a table by the window of biology building around 09/16. It's a Coach (leather, worn edges).",wallet,black,Coach,wood
+L012,2026-11-01,"Please help! Lost a smartwatch - silver, Garmin brand - somewhere around Rood on Nov 1. Metal band.",watch,silver,Garmin,rood
+L013,2026-09-13,Brown glasses lost 9/13/2026 near Dunbar Hall. Brand Warby Parker. Round frames.,glasses,brown,Warby Parker,dunbar
+L014,2026-10-04,"Missing black Apple watch, last seen the Bernhard (3rd floor) on 10/4/2026. Identifying detail: scratched face.",watch,black,Apple,bernhard
+L015,2026-10-29,I think I left my purple cell pone in 3rd floor of Sangren around Thursday Oct 29. It's a Samsung (cracked screen).,phone,purple,Samsung,sangren
+L016,2026-10-02,Space gray computer lost 10/2/2026 near math building. Brand Apple. Cracked corner.,laptop,silver,Apple,rood
+L017,2026-10-03,Black glasses lost October 3 near student union. Brand Ray-Ban. In a hard case.,glasses,black,Ray-Ban,bernhard
+L018,2026-10-06,I think I left my silver keys in the computer lab of student center around 10/06. It's a Ford (three keys).,keys,silver,Ford,bernhard
+L019,2026-09-19,Gray graphing calculator lost Saturday Sep 19 near education building. Brand Casio. Slide cover.,calculator,gray,Casio,sangren
+L020,2026-11-08,"Missing grey Adidas hoodie, last seen dining hall (a lecture hall) on 11/08. Identifying detail: WMU logo on the front.",hoodie,gray,Adidas,valley
+L021,2026-09-18,I think I left my light blue graphing calculator in the hallway of biology building around 09/18. It's a HP (TI-84 Plus).,calculator,blue,HP,wood
+L022,2026-10-28,I think I left my gray backpack in a lecture hall of art building around 10/28. It's a Nike (laptop inside).,backpack,gray,Nike,kohrman
+L023,2026-10-22,Lost my navy JanSport book bag at chem building on October 22. Detail: water bottle in the side pocket.,backpack,navy,JanSport,chem
+L024,2026-10-06,I think I left my pink cell phone in 2nd floor of art building around Oct 6. It's a Motorola (case with stickers).,phone,pink,Motorola,kohrman
+L025,2026-09-22,"Please help! Lost a wallet - maroon, Kate Spade brand - somewhere around Rood on September 22. Bronco card inside.",wallet,red,Kate Spade,rood
+L026,2026-09-23,Black laptop charger lost September 23 near Haworth College of Business. Brand Anker. Frayed cable end.,charger,black,Anker,schneider
+L027,2026-10-22,"Please help! Lost a wallet - black, Fossil brand - somewhere around business building on 10/22. Zipper coin pocket.",wallet,black,Fossil,schneider
+L028,2026-09-14,Black jacket lost Sep 14 near engineering building. Brand Columbia. Hood is detachable.,jacket,black,Columbia,floyd
+L029,2026-11-10,I think I left my gold sweatshirt in the lobby of Rood Hall around 11/10. It's a Champion (Broncos print).,hoodie,yellow,Champion,rood
+L030,2026-09-25,"Please help! Lost a smartwatch - black, Fitbit brand - somewhere around Schneider Hall on Friday Sep 25. Metal band.",watch,black,Fitbit,schneider
+L031,2026-10-11,Black laptop lost Oct 11 near Miller Auditorium. Brand Apple. Cracked corner.,laptop,black,Apple,miller
+L032,2026-09-12,I think I left my light blue headphones in the restroom of art building around 9/12/2026. It's a Sony (left earbud only).,headphones,blue,Sony,kohrman
+L033,2026-10-11,"Please help! Lost a calculator - gray, Texas Instruments brand - somewhere around Valley dining hall on 10/11. Ti-84 plus.",calculator,gray,Texas Instruments,valley
+L034,2026-10-21,Royal blue calculator lost 10/21/2026 near Rood Hall. Brand Casio. Name scratched on the back.,calculator,blue,Casio,rood
+L035,2026-09-16,I think I left my pink wallet in a lecture hall of dining hall around September 16. It's a Kate Spade (driver license inside).,wallet,pink,Kate Spade,valley
+L036,2026-10-31,Lost my purple Nalgene bottle at student center on Oct 31. Detail: covered in stickers.,water_bottle,purple,Nalgene,bernhard
+L037,2026-09-06,"Please help! Lost a glasses - brown, Ray-Ban brand - somewhere around Student Recreation Center on September 6. Tortoise shell frames.",glasses,brown,Ray-Ban,src
+L038,2026-10-21,"Missing grey Columbia gloves, last seen chem building (a study room) on 10/21. Identifying detail: touchscreen fingertips.",gloves,gray,Columbia,chem
+L039,2026-09-17,White phone lost Thursday Sep 17 near Bronco Transit bus. Brand Google Pixel. Popsocket on the back.,phone,white,Google Pixel,bus
+L040,2026-09-21,I think I left my black iPad in a table by the window of the Bernhard aruond Monday Sep 21. It's a Apple (folio cover).,tablet,black,Apple,bernhard
+L041,2026-10-18,"Please help! Lost a umbrella - yellow, Repel brand - somewhere around Miller Auditorium on Sunday Oct 18. Wooden handle.",umbrella,yellow,Repel,miller
+L042,2026-11-05,Lost my space gray Dell computer at Valley dining hall on 11/05. Detail: stickers on the lid.,laptop,silver,Dell,valley
+L043,2026-10-04,I think I left my white charger in the hallway of business building around 10/4/2026. It's a Dell (long cord).,charger,white,Dell,schneider
+L044,2026-10-04,Lost my black Garmin Apple Watch at dining hall on October 4. Detail: metal band.,watch,black,Garmin,valley
+L045,2026-11-02,Black notebook lost 11/02 near Waldo Library. Brand Mead. Name on the cover.,notebook,black,Mead,waldo
+L046,2026-10-28,Lost my space gray Toyota keys at Valley on October 28. Detail: bottle openner keychain.,keys,silver,Toyota,valley
+L047,2026-09-23,Lost my royal blue Mead notebook at Kohrman on Wednesday Sep 23. Detail: torn cover.,notebook,blue,Mead,kohrman
+L048,2026-09-28,I think I left my red gloves in the front desk of Sangren around Sep 28. It's a Columbia (only the left glove).,gloves,red,Columbia,sangren
+L049,2026-10-21,Lost my yellow Five Star notebook at Bronco Transit bus on 10/21. Detail: name on the cover.,notebook,yellow,Five Star,bus
+L050,2026-09-27,Lost my white Bose earbuds at Haworth College of Business on 9/27/2026. Detail: in a charging case.,headphones,white,Bose,schneider
+L051,2026-09-04,White watch lost 09/04 near bus. Brand Garmin. Sport band.,watch,white,Garmin,bus
+L052,2026-09-30,Lost my silver Oakley prescription glasses at Sangren on Wednesday Sep 30. Detail: round frames.,glasses,silver,Oakley,sangren
+L053,2026-11-06,"Please help! Lost a laptop charger - white, Apple brand - somewhere around Wood Hall on 11/6/2026. Wrapped with tape.",charger,white,Apple,wood
+L054,2026-10-12,"Please help! Lost a wallet - black, Michael Kors brand - somewhere around Floyd Hall on Oct 12. Zipper coin pocket.",wallet,black,Michael Kors,floyd
+L055,2026-10-08,"Please help! Lost a book bag - maroon, Nike brand - somewhere around Schneider Hall on Oct 8. Broken zipper on one side.",backpack,red,Nike,schneider
+L056,2026-10-23,Lost my black Chevy key ring at Dunbar on 10/23/2026. Detail: three keys.,keys,black,Chevy,dunbar
+L057,2026-09-24,"Missing space gray Warby Parker glasses, last seen Schneider Hall (the front desk) on September 24. Identifying detail: thin metal frames.",glasses,silver,Warby Parker,schneider
+L058,2026-09-17,I think I left my silver Apple Watch in a study room of Schneider around Thursday Sep 17. It's a Casio (metal band).,watch,silver,Casio,schneider
+L059,2026-10-06,"Please help! Lost a student ID - gold, WMU brand - somewhere around Dunbar on 10/6/2026. Photo is faded.",id_card,yellow,WMU,dunbar
+L060,2026-09-24,I think I left my red umbrella in the lobby of Kohrman around Thursday Sep 24. It's a Totes (wooden handle).,umbrella,red,Totes,kohrman
+L061,2026-10-31,I think I left my pink bottle in a study room of Kohrman Hall around 10/31/2026. It's a Nalgene (dent on the bottom).,water_bottle,pink,Nalgene,kohrman
+L062,2026-09-06,Lost my gold Ford keys at Waldo on Sep 6. Detail: on a WMU lanyard.,keys,yellow,Ford,waldo
+L063,2026-10-05,"Missing red Repel umbrella, last seen the gym (a lecture hall) on Oct 5. Identifying detail: auto-open button.",umbrella,red,Repel,src
+L064,2026-11-09,"Please help! Lost a computer - silver, Lenovo brand - somewhere around campus bus on 11/09. Stickers on the lid.",laptop,silver,Lenovo,bus
+L065,2026-10-11,Lost my navy Under Armour gloves at the auditorium on Sunday Oct 11. Detail: fleece lined.,gloves,navy,Under Armour,miller
+L066,2026-09-28,Lost my purple Five Star binder at Chemistry Building on 09/28. Detail: CS 5950 notes inside.,notebook,purple,Five Star,chem
+L067,2026-09-05,Maroon gloves lost September 5 near main library. Brand Under Armour. Only the left glove.,gloves,red,Under Armour,waldo
+L068,2026-10-13,"Missing black Moleskine binder, last seen Sangren Hall (the hallway) on Tuesday Oct 13. Identifying detail: torn cover.",notebook,black,Moleskine,sangren
+L069,2026-11-03,I think I left my grey computer in a lecture hall of Sangren around Nov 3. It's a Dell (cracked corner).,laptop,gray,Dell,sangren
+L070,2026-10-04,I think I left my black prescription glasses in a lecture hall of Wood Hall around Oct 4. It's a Ray-Ban (thin meatl frames).,glasses,black,Ray-Ban,wood
+L071,2026-09-03,"Please help! Lost a wallet - red, Fossil brand - somewhere around Sangren on Septembeer 3. Zipper coin pocket.",wallet,red,Fossil,sangren
+L072,2026-10-03,"Please help! Lost a cell phone - purple, Motorola brand - somewhere around Valley on Oct 3. Cracked screen.",phone,purple,Motorola,valley
+L073,2026-09-26,"Missing silver Apple tablet, last seen SRC (2nd floor) on September 26. Identifying detail: Apple Pencil attached.",tablet,silver,Apple,src
+L074,2026-10-28,"Missing silver Toyota key ring, last seen Valley Dining Center (a study room) on 10/28/2026. Identifying detail: dorm key and car fob.",keys,silver,Toyota,valley
+L075,2026-09-04,"Please help! Lost a wallet - maroon, Kate Spade brand - somewhere around business building on September 4. Leather, worn edges.",wallet,red,Kate Spade,schneider
+L076,2026-10-04,I think I left my black umbrella in the resstroom of the gym around 10/4/2026. It's a Repel (wooden handle).,umbrella,black,Repel,src
+L077,2026-09-26,I think I left my space gray car keys in a study room of dining hall around Sep 26. It's a Honda (bottle opener keychain).,keys,silver,Honda,valley
+L078,2026-09-18,Silver tablet lost September 18 near campus bus. Brand Apple. Folio cover.,tablet,silver,Apple,bus
+L079,2026-09-04,Lost my gray Apple laptop at Dunbar Hall on Sep 4. Detail: WMU sticker on the lid.,laptop,gray,Apple,dunbar
+L080,2026-09-16,"Please help! Lost a bottle - pink, Hydro Flask brand - somewhere around Waldo Library on 09/16. Dent on the bottom.",water_bottle,pink,Hydro Flask,waldo
+L081,2026-10-17,"Please help! Lost a binder - purple, Mead brand - somewhere around the auditorium on October 17. Cs 5950 notes inside.",notebook,purple,Mead,miller
+L082,2026-10-24,Lost my royal blue Texas Instruments graphing calculator at Schneider Hall on 10/24. Detail: name scratched on the back.,calculator,blue,Texas Instruments,schneider
+L083,2026-11-05,I think I left my maroon umbrella in the hallway of Waldo Library around Thursday Nov 5. It's a Totes (one bent spoke).,umbrella,red,Totes,waldo
+L084,2026-10-31,Red eyeglasses lost Saturday Oct 31 near Wood Hall. Brand Oakley. Tortoise shell frames.,glasses,red,Oakley,wood
+L085,2026-10-27,Space gray MacBook lost 10/27 near biology building. Brand Dell. Stickers on the lid.,laptop,silver,Dell,wood
+L086,2026-09-01,I think I left my black iPad in 3rd floor of Miller around Tuesday Sep 1. It's a Amazon Fire (Apple Pencil attached).,tablet,black,Amazon Fire,miller
+L087,2026-10-09,Gold Bronco card lost 10/9/2026 near the auditorium. Brand WMU. In a clear holder.,id_card,yellow,WMU,miller
+L088,2026-10-26,"Please help! Lost a tablet - black, Amazon Fire brand - somewhere around math building on October 26. Cracked screen protector.",tablet,black,Amazon Fire,rood
+L089,2026-09-12,I think I left my pink tablet in a lecture hall of dining hall around Saturday Sep 12. It's a Samsung (cracked screen protector).,tablet,pink,Samsung,valley
+L090,2026-09-02,Pink water bottle lost 09/02 near Valley. Brand Owala. Covered in stickers.,water_bottle,pink,Owala,valley
+L091,2026-11-05,"Please help! Lost a notebook - purple, Five Star brand - somewhere around engineering college on 11/5/2026. Calculus homework inside.",notebook,purple,Five Star,floyd
+L092,2026-09-03,Pink iPhone lost 09/03 near Wood. Brand Samsung. Popsocket on the back.,phone,pink,Samsung,wood
+L093,2026-11-14,Lost my space gray Apple tablet at Chemistry Building on Nov 14. Detail: folio cover.,tablet,silver,Apple,chem
+L094,2026-10-15,I think I left my gray gloves in near the elevators of Dunbar around Oct 15. It's a Under Armour (fleece lined).,gloves,gray,Under Armour,dunbar
+L095,2026-09-17,Grey AirPods lost 9/17/2026 near business building. Brand Bose. Case has a silicone cover.,headphones,gray,Bose,schneider
+L096,2026-10-17,"Missing olive Columbia winter coat, last seen Bernhard Center (a lecture hall) on Oct 17. Identifying detail: gloves in the pocket.",jacket,green,Columbia,bernhard
+L097,2026-10-16,"Please help! Lost a glasses - maroon, Ray-Ban brand - somewhere around business building on 10/16. Thin metal frames.",glasses,red,Ray-Ban,schneider
+L098,2026-11-13,Grey jacket lost Friday Nov 13 near Miller Auditorium. Brand Carhartt. Size medium.,jacket,gray,Carhartt,miller
+L099,2026-10-14,Forest green winter coat lost 10/14/2026 near Miller Auditorium. Brand North Face. Size medium.,jacket,green,North Face,miller
+L100,2026-09-12,I think I left my black jacket in the restroom of SRC around 9/12/2026. It's a Columbia (size medium).,jacket,black,Columbia,src
+L101,2026-09-20,Lost my black Nalgene bottle at Chemistry Building on September 20. Detail: dent on the bottom.,water_bottle,black,Nalgene,chem
+L102,2026-10-30,Lost my space gray Ray-Ban prescription glasses at library on October 30. Detail: in a hard case.,glasses,silver,Ray-Ban,waldo
+L103,2026-09-04,Navy hoodie lost Sep 4 near CEAS building. Brand Champion. Wmu logo on the front.,hoodie,navy,Champion,floyd
+L104,2026-10-22,"Missing black Nike sweatshirt, last seen Bernhard food court (the hallway) on Oct 22. Identifying detail: WMU logo on the front.",hoodie,black,Nike,bernhard
+L105,2026-11-05,"Misssing gray Apple headphones, last seen art building (the hallway) on 11/5/2026. Identifying detail: in a charging case.",headphones,gray,Apple,kohrman
+L106,2026-10-13,"Missing pink Fossil wallet, last seen Valley (the front desk) on Oct 13. Identifying detail: Bronco card inside.",wallet,pink,Fossil,valley
+L107,2026-09-26,"Missing black Dell laptop charger, last seen business building (a study room) on Saturday Sep 26. Identifying detail: USB-C.",charger,black,Dell,schneider
+L108,2026-10-21,"Missing white Apple charger, last seen Dunbar Hall (the front desk) on Oct 21. Identifying detail: USB-C.",charger,white,Apple,dunbar
+L109,2026-10-14,White headphones lost Wednesday Oct 14 near the gym. Brand Sony. Case has a silicone cover.,headphones,white,Sony,src
+L110,2026-11-02,"Missing blue Apple AirPods, last seen the Bernhard (2nd floor) on Monday Nov 2. Identifying detail: over-ear.",headphones,blue,Apple,bernhard
+L111,2026-10-21,Space gray tablet lost Wednesday Oct 21 near engineering building. Brand Apple. Keyboard case.,tablet,silver,Apple,floyd
+L112,2026-10-13,I think I left my silver eyeglasses in the computer lab of biology building around Oct 13. It's a Ray-Ban (tortoise shell frames).,glasses,silver,Ray-Ban,wood
+L113,2026-09-10,"Missing pink Stanley bottle, last seen art building (a study room) on Sep 10. Identifying detail: dent on the bottom.",water_bottle,pink,Stanley,kohrman
+L114,2026-10-29,Lost my tan Ray-Ban prescription glasses at the library on Thursday Oct 29. Detail: round frames.,glasses,brown,Ray-Ban,waldo
+L115,2026-10-11,I think I left my black laptop charger in the computer lab of Kohrman Hall around October 11. It's a Samsung (USB-C).,charger,black,Samsung,kohrman
+L116,2026-10-05,Lost my black Google Pixel phone at main library on October 5. Detail: clear case.,phone,black,Google Pixel,waldo
+L117,2026-11-12,Lost my gold WMU ID card at the library on 11/12. Detail: in a lanyard sleeve.,id_card,yellow,WMU,waldo
+L118,2026-10-10,Lost my navy Adidas sweatshirt at campus bus on October 10. Detail: WMU logo on the front.,hoodie,navy,Adidas,bus
+L119,2026-09-23,I think I left my gray gloves in a study room of Valley around 9/23/2026. It's a Under Armour (only the left glove).,gloves,gray,Under Armour,valley
+L120,2026-09-29,"Missing black Ray-Ban eyeglasses, last seen Miller Auditorium (the restroom) on Sep 29. Identifying detail: thin metal frames.",glasses,black,Ray-Ban,miller
+L121,2026-09-27,"Missing black Chevy key ring, last seen Wood (2nd floor) on Sep 27. Identifying detail: bottle opener keychain.",keys,black,Chevy,wood
+L122,2026-09-02,Lost my yellow WMU ID card at Schneider on 09/02. Detail: photo is faded.,id_card,yellow,WMU,schneider
+L123,2026-09-28,"Missing bllack Stanley bottle, last seen Bernhard Center (a classroom) on September 28. Identifying detail: name written on tape.",water_bottle,black,Stanley,bernhard
+L124,2026-10-20,I think I left my tan sweatshirt in the restroom of Rood Hall around 10/20. It's a Adidas (paint stain on the sleeve).,hoodie,brown,Adidas,rood
+L125,2026-10-11,Navy gloves lost 10/11/2026 near math building. Brand Columbia. Knit.,gloves,navy,Columbia,rood
+L126,2026-10-15,Gray gloves lost October 15 near education building. Brand Columbia. Only the left glove.,gloves,gray,Columbia,sangren
+L127,2026-11-06,"Please help! Lost a Bronco card - white, WMU brand - somewhere around chem building on November 6. Attached to a key ring.",id_card,white,WMU,chem
+L128,2026-10-04,I think I left my gold student ID in the hallway of main library around October 4. It's a WMU (photo is faded).,id_card,yellow,WMU,waldo
+L129,2026-10-03,Yellow ID card lost Oct 3 near the auditorium. Brand WMU. Attached to a key ring.,id_card,yellow,WMU,miller
+L130,2026-10-27,"Please help! Lost a phone charger - black, Samsung brand - somewhere around engineering building on Oct 27. Long cord.",charger,black,Samsung,floyd
+L131,2026-11-01,Lost my light blue Apple earbuds at Valley dining hall on 11/1/2026. Detail: case has a silicone cover.,headphones,blue,Apple,valley
+L132,2026-10-10,"Missing maroon Columbia gloves, last seen chemistry (2nd floor) on October 10. Identifying detail: knit.",gloves,red,Columbia,chem
+L133,2026-10-08,I think I left my black graphing calculator in the computer lab of bus around Oct 8. It's a Casio (slide cover).,calculator,black,Casio,bus
+L134,2026-09-27,I think I left my navy blue umbrella in a table by the window of Bronco Transit bus around 9/27/2026. It's a Totes (wooden handle).,umbrella,navy,Totes,bus
+L135,2026-09-28,"Please help! Lost a gloves - grey, Under Armour brand - somewhere around Student Recreation Center on September 28. Only the left glove.",gloves,gray,Under Armour,src
+L136,2026-11-03,White AirPods lost Tuesday Nov 3 near recreation center. Brand Sony. Over-ear.,headphones,white,Sony,src
+L137,2026-10-09,I think I left my gray tablet in 3rd floor of engineering college around 10/09. It's a Samsung (cracked screen protector).,tablet,gray,Samsung,floyd
+L138,2026-11-01,I think I left my black keys in 2nd floor of rec center around 11/01. It's a Honda (on a WMU lanyard).,keys,black,Honda,src
+L139,2026-11-04,Gray gloves lost 11/4/2026 near Valley Dining Center. Brand North Face. Fleece lined.,gloves,gray,North Face,valley
+L140,2026-10-14,Lost my gray North Face winter coat at student center on October 14. Detail: hood is detachable.,jacket,gray,North Face,bernhard
+L141,2026-10-13,"Missing brown Ray-Ban eyeglasses, last seen Schneider (the front desk) on Tuesday Oct 13. Identifying detail: round frames.",glasses,brown,Ray-Ban,schneider
+L142,2026-10-30,I think I left my gray tablet in a table by the window of Waldo Library around October 30. It's a Samsung (cracked screen protector).,tablet,gray,Samsung,waldo
+L143,2026-10-14,Lost my gold WMU Bronco card at Bernhard food court on Wednesday Oct 14. Detail: in a clear holder.,id_card,yellow,WMU,bernhard
+L144,2026-11-08,"Please help! Lost a cell phone - pink, Samsung brand - somewhere around Miller on Nov 8. Popsocket on the back.",phone,pink,Samsung,miller
+L145,2026-09-14,Lost my black Toyota car keys at art building on September 14. Detail: on a WMU lanyard.,keys,black,Toyota,kohrman
+L146,2026-09-03,"Please help! Lost a ID card - white, WMU brand - somewhere around recreation center on 9/3/2026. In a clear holder.",id_card,white,WMU,src
+L147,2026-09-04,"Missing navy blue Champion sweatshirt, last seen bus (a lecture hall) on 9/4/2026. Identifying detail: paint stain on the sleeve.",hoodie,navy,Champion,bus
+L148,2026-10-20,I think I left my space gray watch in near the elevators of Wood around 10/20/2026. It's a Garmin (sport band).,watch,silver,Garmin,wood
+L149,2026-10-31,Black graphing calculator lost 10/31/2026 near bus stop. Brand Texas Instruments. Ti-84 plus.,calculator,black,Texas Instruments,bus
+L150,2026-09-15,"Missing black Columbia gloves, last seen Kohrman (a table by the window) on 9/15/2026. Identifying detail: knit.",gloves,black,Columbia,kohrman
+L151,2026-10-06,Lost my gray Carhartt winter coat at Schneider Hall on October 6. Detail: zip pocket on the sleeve.,jacket,gray,Carhartt,schneider
+L152,2026-09-11,I think I left my green winter coat in the hallway of Chemistry Building around September 11. It's a North Face (size medium).,jacket,green,North Face,chem
+L153,2026-09-30,Lost my olive Patagonia jacket at math building on Wednesday Sep 30. Detail: size medium.,jacket,green,Patagonia,rood
+L154,2026-11-08,I think I left my blue binder in a classroom of bus around Sunday Nov 8. It's a Mead (CS 5950 notes inside).,notebook,blue,Mead,bus
+L155,2026-09-27,I think I left my grey earbuds in a classroom of student union around September 27. It's a Apple (in a charging case).,headphones,gray,Apple,bernhard
+L156,2026-11-02,Pink bottle lost 11/02 near rec center. Brand Hydro Flask. Dent on the bottom.,water_bottle,pink,Hydro Flask,src
+L157,2026-09-18,Lost my gold Mead notebook at Floyd Hall on 09/18. Detail: torn cover.,notebook,yellow,Mead,floyd
+L158,2026-10-29,"Please help! Lost a ID card - white, WMU brand - somewhere around Schneider on Oct 29. Photo is faded.",id_card,white,WMU,schneider
+L159,2026-09-05,Lost my black Carhartt jacket at Chemistry Building on 9/5/2026. Detail: hood is detachable.,jacket,black,Carhartt,chem
+L160,2026-09-04,Pink Apple Watch lost Friday Sep 4 near Waldo Library. Brand Apple. Metal band.,watch,pink,Apple,waldo
+L161,2026-10-16,"Missing blue Apple headphones, last seen Rood Hall (a lecture hall) on October 16. Identifying detail: in a charging case.",headphones,blue,Apple,rood
+L162,2026-09-04,"Missing white Apple AirPods, last seen Valley dining hall (a table by the window) on Friday Sep 4. Identifying detail: in a charging case.",headphones,white,Apple,valley
+L163,2026-09-03,"Missing light blue Texas Instruments graphing calculator, last seen Miller Auditorium (a lecture hall) on Sep 3. Identifying detail: name scratched on the back.",calculator,blue,Texas Instruments,miller
+L164,2026-09-28,I think I left my purple notebook in the lobby of chem building around 09/28. It's a Mead (CS 5950 notes inside).,notebook,purple,Mead,chem
+L165,2026-09-09,"Tan wallet lost Sep 9 near Sangren Hall. Brand Fossil. Leather, worn edges.",wallet,brown,Fossil,sangren
+L166,2026-09-04,"Missing yellow Nalgene water bottle, last seen rec center (the lobby) on September 4. Identifying detail: straw lid.",water_bottle,yellow,Nalgene,src
+L167,2026-09-02,I think I left my purple phone in near the elevators of student center around Wednesday Sep 2. It's a Samsung (cracked screen).,phone,purple,Samsung,bernhard
+L168,2026-10-17,Lost my navy Under Armour book bag at Schneider Hall on 10/17. Detail: keychain on the zipper.,backpack,navy,Under Armour,schneider
+L169,2026-09-16,"Missing grey Apple tablet, last seen Dunbar (2nd floor) on Sep 16. Identifying detail: folio cover.",tablet,gray,Apple,dunbar
+L170,2026-11-05,"Please help! Lost a notebook - purple, Five Star brand - somewhere around Rood on 11/5/2026. Calculus homework inside.",notebook,purple,Five Star,rood
+L171,2026-09-30,"Missing black Casio watch, last seen Rood Hall (the front desk) on 9/30/2026. Identifying detail: sport band.",watch,black,Casio,rood
+L172,2026-09-22,"Missing red Totes umbrella, last seen Miller Auditorium (2nd floor) on 9/22/2026. Identifying detail: one bent spoke.",umbrella,red,Totes,miller
+L173,2026-09-21,Blue calculator lost September 21 near biology building. Brand HP. Name scratched on the back.,calculator,blue,HP,wood
+L174,2026-09-11,"Please help! Lost a graphing calculator - black, Texas Instruments brand - somewhere aound Miller Auditorium on September 11. Slide cover.",calculator,black,Texas Instruments,miller
+L175,2026-10-18,I think I left my white bottle in a lecture hall of Chemistry Building around October 18. It's a Yeti (name written on tape).,water_bottle,white,Yeti,chem
+L176,2026-09-30,I think I left my grey calculator in a classroom of Dunbar around Sep 30. It's a HP (slide cover).,calculator,gray,HP,dunbar
+L177,2026-10-31,"Missing space gray Casio Apple Watch, last seen chem building (3rd floor) on 10/31/2026. Identifying detail: metal band.",watch,silver,Casio,chem
+L178,2026-10-29,Lost my grey Sony headphones at engineering college on October 29. Detail: left earbud only.,headphones,gray,Sony,floyd
+L179,2026-10-11,Lost my pink Michael Kors wallet at Rood on 10/11. Detail: Bronco card inside.,wallet,pink,Michael Kors,rood
+L180,2026-09-03,Black gloves lost 09/03 near Miller Auditorium. Brand North Face. Knit.,gloves,black,North Face,miller
+L181,2026-10-13,"Missing white Dell phone charger, last seen Rood Hall (a lecture hall) on Tuesday Oct 13. Identifying detail: long cord.",charger,white,Dell,rood
+L182,2026-10-11,I think I left my yellow umbrella in the hallway of the library around Oct 11. It's a Repel (folding).,umbrella,yellow,Repel,waldo
+L183,2026-10-24,Lost my pink Samsung cell phone at recreation center on 10/24. Detail: popsocket on the back.,phone,pink,Samsung,src
+L184,2026-09-13,"Missing royal blue HP calculator, last seen Floyd Hall (the restroom) on 09/13. Identifying detail: name scratched on the back.",calculator,blue,HP,floyd
+L185,2026-10-07,Lost my navy blue Adidas hoodie at business building on 10/7/2026. Detail: Broncos print.,hoodie,navy,Adidas,schneider
+L186,2026-11-13,"Missing royal blue Apple AirPods, last seen Kohrman Hall (the lobby) on 11/13. Identifying detail: in a charging case.",headphones,blue,Apple,kohrman
+L187,2026-10-10,I think I left my tan coat in a study room of bus around October 10. It's a North Face (hood is detachable).,jacket,brown,North Face,bus
+L188,2026-09-28,Lost my black Lenovo laptop at Dunbar Hall on September 28. Detail: in a gray sleeve.,laptop,black,Lenovo,dunbar
+L189,2026-10-10,"Please help! Lost a iPad - pink, Sasung brand - somewhere around SRC on 10/10/2026. Folio cover.",tablet,pink,Samsung,src
+L190,2026-09-08,"Please help! Lost a umbrella - red, Totes brand - somewhere around bus on 09/08. Wooden handle.",umbrella,red,Totes,bus
+L191,2026-10-17,Silver keys lost Oct 17 near art building. Brand Toyota. On a wmu lanyard.,keys,silver,Toyota,kohrman
+L192,2026-10-14,Royal blue headphones lost Oct 14 near bus stop. Brand Apple. In a charging case.,headphones,blue,Apple,bus
+L193,2026-09-12,I think I left my purple binder in the computer lab of main library around 9/12/2026. It's a Five Star (torn cover).,notebook,purple,Five Star,waldo
+L194,2026-09-16,"Please help! Lost a laptop charger - white, Anker brand - somewhere around biology building on 9/16/2026. Frayed cable end.",charger,white,Anker,wood
+L195,2026-10-21,"Missing red Warby Parker prescription glasses, last seen Valley Dining Center (a table by the window) on 10/21/2026. Identifying detail: tortoise shell frames.",glasses,red,Warby Parker,valley
+L196,2026-11-10,Gray graphing calculator lost 11/10 near rec center. Brand HP. Slide cover.,calculator,gray,HP,src
+L197,2026-10-20,"Please help! Lost a calculator - light blue, Casio brand - somewhere around main library on October 20. Ti-84 plus.",calculator,blue,Casio,waldo
+L198,2026-10-26,Lost my forest green Owala bottle at bus on 10/26/2026. Detail: covered in stickers.,water_bottle,green,Owala,bus
+L199,2026-09-26,"Missing space gray Honda key ring, last seen Wood (a classroom) on 9/26/2026. Identifying detail: bottle opener keychain.",keys,silver,Honda,wood
+L200,2026-09-03,White phone charger lost Thursday Sep 3 near Dunbar Hall. Brand Samsung. Usb-c.,charger,white,Samsung,dunbar
+L201,2026-09-21,Lost my gold WMU Bronco card at Wood Hall on Monday Sep 21. Detail: in a clear holder.,id_card,yellow,WMU,wood
+L202,2026-10-08,Lost my silver Lenovo laptop at biology building on Oct 8. Detail: stickers on the lid.,laptop,silver,Lenovo,wood
+L203,2026-09-27,"Missing forest green Google Pixel cell phone, last seen bus stop (a classroom) on 9/27/2026. Identifying detail: case with stickers.",phone,green,Google Pixel,bus
+L204,2026-09-12,"Please help! Lost a jacket - green, North Face brand - somewhere around Dunbar on Saturday Sep 12. Zip pocket on the sleeve.",jacket,green,North Face,dunbar
+L205,2026-09-29,"Missing yellow Champion hoodie, last seen business building (the computer lab) on Tuesday Sep 29. Identifying detail: size large.",hoodie,yellow,Champion,schneider
+L206,2026-09-26,"Please help! Lost a winter coat - brown, Carhartt brand - somewhere around art building on September 26. Zip pocket on the sleeve.",jacket,brown,Carhartt,kohrman
+L207,2026-11-13,Lost my olive Nalgene water bottle at rec center on 11/13/2026. Detail: straw lid.,water_bottle,green,Nalgene,src
+L208,2026-09-27,Lost my white Apple phone at math building on September 27. Detail: clear case.,phone,white,Apple,rood
+L209,2026-09-14,Lost my grey North Face gloves at Parkview campus on 9/14/2026. Detail: fleece line.,gloves,gray,North Face,floyd
+L210,2026-10-16,I think I left my white Bronco card in a study room of Rood Hall around Oct 16. It's a WMU (attached to a key ring).,id_card,white,WMU,rood
+L211,2026-10-01,Lost my black Fossil wallet at Kohrman on 10/1/2026. Detail: driver license inside.,wallet,black,Fossil,kohrman
+L212,2026-09-10,"Missing gray Texas Instruments calculator, last seen bus stop (near the elevators) on 9/10/2026. Identifying detail: missing battery cover.",calculator,gray,Texas Instruments,bus
+L213,2026-09-27,Lost my black Yeti bottle at engineering building on 9/27/2026. Detail: name written on tape.,water_bottle,black,Yeti,floyd
+L214,2026-09-11,Grey laptop lost 9/11/2026 near Bernhard Center. Brand Lenovo. Wmu sticker on the lid.,laptop,gray,Lenovo,bernhard
+L215,2026-10-01,"Missing gold Toyota car keys, last seen student center (a classroom) on Oct 1. Identifying detail: on a WMU lanyard.",keys,yellow,Toyota,bernhard
+L216,2026-09-01,"Missing yellow Nalgene bottle, last seen chem building (the lobby) on Tuesday Sep 1. Identifying detail: covered in stickers.",water_bottle,yellow,Nalgene,chem
+L217,2026-10-24,"Missing gray Patagonia jacket, last seen math building (2nd floor) on October 24. Identifying detail: hood is detachable.",jacket,gray,Patagonia,rood
+L218,2026-09-12,"Missing blue Sony headphones, last seen Dunbar (a classroom) on September 12. Identifying detail: left earbud only.",headphones,blue,Sony,dunbar
+L219,2026-09-06,I think I left my space gray tablet in the computer lab of Sangren around 9/6/2026. It's a Samsung (Apple Pencil attached).,tablet,silver,Samsung,sangren
+L220,2026-10-27,I think I left my black AirPods in near the elevators of Bernhard food court around 10/27/2026. It's a Sony (in a charging case).,headphones,black,Sony,bernhard
+L221,2026-09-30,Olive winter coat lost 09/30 near Valley Dining Center. Brand North Face. Hood is detachable.,jacket,green,North Face,valley
+L222,2026-09-05,"Please help! Lost a binder - light blue, Moleskine brand - somewhere around Miller Auditorium on 09/05. Calculus homework inside.",notebook,blue,Moleskine,miller
+L223,2026-09-12,"Missing gold Totes umbrella, last seen student union (3rd floor) on 9/12/2026. Identifying detail: one bent spoke.",umbrella,yellow,Totes,bernhard
+L224,2026-10-18,"Missing gray HP graphing calculator, last seen Sangren (3rd floor) on 10/18. Identifying detail: TI-84 Plus.",calculator,gray,HP,sangren
+L225,2026-09-29,"Please help! Lost a phone charger - white, Dell brand - somewhere around Waldo on Tuesday Sep 29. Usb-c.",charger,white,Dell,waldo
+L226,2026-10-10,I think I left my navy umbrella in near the elevators of CEAS building around Saturday Oct 10. It's a Repel (one bent spoke).,umbrella,navy,Repel,floyd
+L227,2026-09-03,Maroon wallet lost 9/3/2026 near Kohrman Hall. Brand Fossil. Driver license inside.,wallet,red,Fossil,kohrman
+L228,2026-09-12,Lost my gold Ford key ring at education building on 09/12. Detail: dorm key and car fob.,keys,yellow,Ford,sangren
+L229,2026-11-05,Lost my white Anker laptop charger at Sangren Hall on Nov 5. Detail: wrapped with tape.,charger,white,Anker,sangren
+L230,2026-10-22,White Bronco card lost 10/22/2026 near Dunbar Hall. Brand WMU. Attached to a key ring.,id_card,white,WMU,dunbar
+L231,2026-10-08,I think I left my maroon umbrella in a study room of Valley around 10/8/2026. It's a Totes (wooden handle).,umbrella,red,Totes,valley
+L232,2026-11-02,Lost my black Honda keys at Chemistry Building on Monday Nov 2. Detail: three keys.,keys,black,Honda,chem
+L233,2026-09-27,"Missing black North Face gloves, last seen Schneider (the lobby) on Sep 27. Identifying deatil: touchscreen fingertips.",gloves,black,North Face,schneider
+L234,2026-10-23,Gray AirPods lost 10/23/2026 near bus. Brand Apple. Left earbud only.,headphones,gray,Apple,bus
+L235,2026-10-04,"Please help! Lost a water bottle - light blue, Stanley brand - somewhere around the library on October 4. Name written on tape.",water_bottle,blue,Stanley,waldo
+L236,2026-09-09,Red umbrella lost 9/9/2026 near student union. Brand Totes. One bent spoke.,umbrella,red,Totes,bernhard
+L237,2026-10-28,Yellow Bronco card lost 10/28/2026 near Wood. Brand WMU. In a lanyard sleeve.,id_card,yellow,WMU,wood
+L238,2026-09-09,Lost my black Lenovo laptop at Wood on Wednesday Sep 9. Detail: in a gray sleeve.,laptop,black,Lenovo,wood
+L239,2026-10-01,"Missing red Kate Spade wallet, last seen education building (the hallway) on 10/1/2026. Identifying detail: leather, worn edges.",wallet,red,Kate Spade,sangren
+L240,2026-10-09,"Missing red Moleskine notebook, last seen biology building (a classroom) on 10/9/2026. Identifying detail: torn cover.",notebook,red,Moleskine,wood
+L241,2026-09-17,I think I left my white hoodie in the front desk of Rood around Thursday Sep 17. It's a Champion (size large).,hoodie,white,Champion,rood
+L242,2026-11-11,I think I left my gold ID card in the front desk of recreation center around 11/11/2026. It's a WMU (photo is faded).,id_card,yellow,WMU,src
+L243,2026-10-18,I think I left my silver prescription glasses in near the elevators of rec center around 10/18. It's a Warby Parker (thin metal frames).,glasses,silver,Warby Parker,src
+L244,2026-09-02,"Please help! Lost a student ID - white, WMU brand - somewhere around Miller Auditorium on Sep 2. Photo is faded.",id_card,white,WMU,miller
+L245,2026-11-02,"Please help! Lost a water bottle - gold, Owala brand - somewhere around chem building on November 2. Covered in stickers.",water_bottle,yellow,Owala,chem
+L246,2026-10-04,Light blue bottle lost 10/4/2026 near Valley. Brand Stanley. Straw lid.,water_bottle,blue,Stanley,valley
+L247,2026-09-23,"Please help! Lost a laptop charger - black, Apple brand - somewhere around Kohrman Hall on 9/23/2026. Frayed cable end.",charger,black,Apple,kohrman
+L248,2026-09-13,Lost my royal blue Five Star binder at Waldo on September 13. Detail: name on the cover.,notebook,blue,Five Star,waldo
+L249,2026-10-31,I think I left my purple binder in a table by the window of Bernhard Center around 10/31/2026. It's a Mead (CS 5950 notes inside).,notebook,purple,Mead,bernhard
+L250,2026-09-02,"Missing pink Michael Kors wallet, last seen Valley Dining Center (near the elevators) on Sep 2. Identifying detail: Bronco card inside.",wallet,pink,Michael Kors,valley
+L251,2026-09-23,Lost my white Garmin watch at bus on 09/23. Detail: scratched face.,watch,white,Garmin,bus
+L252,2026-10-10,"Please help! Lost a charger - white, Samsung brand - somewhere around Schneider Hall on Oct 10. Usb-c.",charger,white,Samsung,schneider
+L253,2026-09-03,Lost my gray North Face gloves at CEAS building on September 3. Detail: only the left glove.,gloves,gray,North Face,floyd
+L254,2026-10-28,"Please help! Lost a wallet - black, Kate Spade brand - somewhere around Kohrman Hall on Wednesday Oct 28. Bronco card inside.",wallet,black,Kate Spade,kohrman
+L255,2026-09-16,"Missing light blue Sony AirPods, last seen Wood (3rd floor) on 9/16/2026. Identifying detail: over-ear.",headphones,blue,Sony,wood
+L256,2026-10-10,"Missing black Hydro Flask bottle, last seen chem building (a study room) on 10/10/2026. Identifying detail: name written on tape.",water_bottle,black,Hydro Flask,chem
+L257,2026-10-25,I think I left my gray book bag in the lobby of Student Recreation Center around 10/25. It's a Adidas (water bottle in the side pocket).,backpack,gray,Adidas,src
+L258,2026-10-01,Lost my black Dell laptop charger at chem building on 10/1/2026. Detail: long cord.,charger,black,Dell,chem
+L259,2026-09-12,I think I left my black cell phone in the lobby of chem building around 09/12. It's a Apple (clear case).,phone,black,Apple,chem
+L260,2026-09-18,"Missing white Anker charger, last seen dining hall (a classroom) on September 18. Identifying detail: long cord.",charger,white,Anker,valley
+L261,2026-10-15,Lost my yellow Totes umbrella at Sangren Hall on Thursday Oct 15. Detail: wooden handle.,umbrella,yellow,Totes,sangren
+L262,2026-09-18,Royal blue school bag lost September 18 near Chemistry Building. Brand Herschel. Notebooks in the front pocket.,backpack,blue,Herschel,chem
+L263,2026-10-23,"Missing tan Ray-Ban eyeglasses, last seen education building (a lecture hall) on Friday Oct 23. Identifying detail: tortoise shell frames.",glasses,brown,Ray-Ban,sangren
+L264,2026-09-15,Lost my green Herschel school bag at Schneider on September 15. Detail: keychain on the zipper.,backpack,green,Herschel,schneider
+L265,2026-10-02,Lost my gray Under Armour gloves at rec center on Oct 2. Detail: knit.,gloves,gray,Under Armour,src
+L266,2026-10-15,White earbuds lost Thursday Oct 15 near Bernhard Center. Brand Sony. In a charging case.,headphones,white,Sony,bernhard
+L267,2026-10-14,"Please help! Lost a earbuds - white, Bose brand - somewhere around Wood on 10/14. Case has a silicone cover.",headphones,white,Bose,wood
+L268,2026-10-25,Silver keys lost 10/25 near chemistry. Brand Honda. Dorm key and car fob.,keys,silver,Honda,chem
+L269,2026-11-14,"Please help! Lost a laptop charger - white, Anker brand - somewhere around Floyd Hall on 11/14/2026. Frayed cable end.",charger,white,Anker,floyd
+L270,2026-10-29,Lost my forest green Moleskine notebook at busness building on Oct 29. Detail: CS 5950 notes inside.,notebook,green,Moleskine,schneider
+L271,2026-09-22,"Please help! Lost a headphones - black, JBL brand - somewhere around Bronco Transit bus on Sep 22. Over-ear.",headphones,black,JBL,bus
+L272,2026-10-17,Lost my maroon Moleskine binder at Rood on Saturday Oct 17. Detail: calculus homework inside.,notebook,red,Moleskine,rood
+L273,2026-10-01,I think I left my gold umbrella in the front desk of Schneider around 10/01. It's a Repel (one bent spoke).,umbrella,yellow,Repel,schneider
+L274,2026-11-04,"Missing tan Fossil wallet, last seen Miller Auditorium (the lobby) on Wednesday Nov 4. Identifying detail: leather, worn edges.",wallet,brown,Fossil,miller
+L275,2026-11-08,"Please help! Lost a graphing calculator - grey, Texas Instruments brand - somewhere around art building on November 8. Slide cover.",calculator,gray,Texas Instruments,kohrman
+L276,2026-09-07,I think I left my yellow umbrella in a classroom of engineering college around September 7. It's a Repel (auto-open button).,umbrella,yellow,Repel,floyd
+L277,2026-09-12,I think I left my grey sweatshirt in near the elevators of student center around Saturday Sep 12. It's a Adidas (size large).,hoodie,gray,Adidas,bernhard
+L278,2026-10-29,"Missing light blue Five Star binder, last seen Rood Hall (a classroom) on 10/29/2026. Identifying detail: torn cover.",notebook,blue,Five Star,rood
+L279,2026-09-30,"Please help! Lost a graphing calculator - light blue, Casio brand - somewhere around biology building on Sep 30. Ti-84 plus.",calculator,blue,Casio,wood
+L280,2026-10-18,Lost my red Columbia gloves at Floyd Hall on Sunday Oct 18. Detail: knit.,gloves,red,Columbia,floyd
+L281,2026-09-17,"Lost my pink Coach wallet at Miller on September 17. Detail: leather, worn edges.",wallet,pink,Coach,miller
+L282,2026-09-13,I think I left my light blue graphing calculator in 3rd floor of Rood around 09/13. It's a Casio (name scratched on the back).,calculator,blue,Casio,rood
+L283,2026-11-07,I think I left my purple bottle in a table by the window of SRC around November 7. It's a Stanley (covered in stickers).,water_bottle,purple,Stanley,src
+L284,2026-09-01,Black wallet lost 9/1/2026 near Chemistry Building. Brand Fossil. Driver license inside.,wallet,black,Fossil,chem
+L285,2026-11-02,Lost my white Dell laptop charger at dining hall on Monday Nov 2. Detail: USB-C.,charger,white,Dell,valley
+L286,2026-11-09,Lost my maroon Columbia gloves at Rood Hall on 11/9/2026. Detail: only the left glove.,gloves,red,Columbia,rood
+L287,2026-11-13,Lost my maroon Columbia gloves at bus on 11/13. Detail: only the left glove.,gloves,red,Columbia,bus
+L288,2026-10-10,"Missing yellow Stanley water bottle, last seen Valley (a classroom) on Saturday Oct 10. Identifying detail: straw lid.",water_bottle,yellow,Stanley,valley
+L289,2026-09-03,Lost my navy North Face gloves at Wood Hall on September 3. Detail: knit.,gloves,navy,North Face,wood
+L290,2026-10-06,Black phone charger lost 10/6/2026 near dining hall. Brand Anker. Frayed cable end.,charger,black,Anker,valley
+L291,2026-10-27,Lost my white Apple headphones at CEAS building on 10/27. Detail: case has a silicone cover.,headphones,white,Apple,floyd
+L292,2026-09-21,I think I left my white charger in the computer lab of SRC around 9/21/2026. It's a Dell (long cord).,charger,white,Dell,src
+L293,2026-10-07,I think I left my white ID card in the computer lab of CEAS building around October 7. It's a WMU (in a clear holder).,id_card,white,WMU,floyd
+L294,2026-09-10,I think I left my yellow keys in the restroom of library around Sep 10. It's a Chevy (three keys).,keys,yellow,Chevy,waldo
+L295,2026-09-14,Lost my black Apple smartwatch at Waldo on September 14. Detail: leather strap.,watch,black,Apple,waldo
+L296,2026-11-01,Lost my white Samsung charger at Bronco Transit bus on 11/1/2026. Detail: USB-C.,charger,white,Samsung,bus
+L297,2026-09-29,"Please help! Lost a key ring - gold, Toyota brand - somewhere around Floyd Hall on September 29. On a wmu lanyard.",keys,yellow,Toyota,floyd
+L298,2026-11-13,Lost my olive North Face winter coat at Valley Dining Center on 11/13. Detail: size medium.,jacket,green,North Face,valley
+L299,2026-10-15,"Missing space gray Casio smartwatch, last seen business building (near the elevators) on 10/15/2026. Identifying detail: metal band.",watch,silver,Casio,schneider
+L300,2026-11-09,"I think I left my tan wallet in 2nd floor of Floyd Hall around November 9. It's a Coach (leather, worn edges).",wallet,brown,Coach,floyd
+L301,2026-09-18,I think I left my white iPhone in the computer lab of Kohrman Hall around September 18. It's a Motorola (clear case).,phone,white,Motorola,kohrman
+L302,2026-11-13,Lost my light blue Sony headphones at Sangren on 11/13/2026. Detail: case has a silicone cover.,headphones,blue,Sony,sangren
+L303,2026-09-24,I think I left my light blue AirPods in the lobby of Haworth College of Business aound 09/24. It's a JBL (case has a silicone cover).,headphones,blue,JBL,schneider
+L304,2026-09-28,I think I left my yellow key ring in the lobby of bus around 9/28/2026. It's a Toyota (dorm key and car fob).,keys,yellow,Toyota,bus
+L305,2026-10-16,"Please help! Lost a hoodie - navy, Adidas brand - somewhere around Dunbar on 10/16. Wmu logo on the front.",hoodie,navy,Adidas,dunbar
+L306,2026-10-12,"Missing silver Ray-Ban glasses, last seen campus bus (a classroom) on Oct 12. Identifying detail: tortoise shell frames.",glasses,silver,Ray-Ban,bus
+L307,2026-11-12,"Missing olive North Face coat, last seen Rood (the hallway) on 11/12/2026. Identifying detail: hood is detachable.",jacket,green,North Face,rood
+L308,2026-10-16,"Missing white Google Pixel iPhone, last seen Bernhard food court (3rd floor) on October 16. Identifying detail: cracked screen.",phone,white,Google Pixel,bernhard
+L309,2026-10-01,I think I left my black book bag in a table by the window of dining hall around Oct 1. It's a Nike (notebooks in the front pocket).,backpack,black,Nike,valley
+L310,2026-10-03,Lost my blue Motorola cell phone at Dunbar on Oct 3. Detail: case with stickers.,phone,blue,Motorola,dunbar
+L311,2026-09-10,I think I left my green bottle in 3rd floor of Student Recreation Center around Thursday Sep 10. It's a Yeti (covered in stickers).,water_bottle,green,Yeti,src
+L312,2026-09-16,I think I left my forest green jacket in a classroom of Kohrman around 09/16. It's a North Face (size medium).,jacket,green,North Face,kohrman
+L313,2026-09-01,Lost my royal blue Stanley bottle at math building on 09/01. Detail: dent on the bottom.,water_bottle,blue,Stanley,rood
+L314,2026-10-26,Black winter coat lost 10/26 near rec center. Brand Carhartt. Gloves in the pocket.,jacket,black,Carhartt,src
+L315,2026-10-01,"Miissing black Fitbit watch, last seen bus stop (the computer lab) on Oct 1. Identifying detail: metal band.",watch,black,Fitbit,bus
+L316,2026-10-09,"Missing light blue Yeti bottle, last seen Kohrman Hall (2nd floor) on Friday Oct 9. Identifying detail: straw lid.",water_bottle,blue,Yeti,kohrman
+L317,2026-10-19,"Please help! Lost a winter coat - navy blue, North Face brand - somewhere around Waldo Library on 10/19/2026. Zip pocket on the sleeve.",jacket,navy,North Face,waldo
+L318,2026-09-19,Lost my pink Motorola cell phone at Student Recreation Center on 09/19. Detail: popsocket on the back.,phone,pink,Motorola,src
+L319,2026-11-09,Black AirPods lost Nov 9 near bus stop. Brand Apple. In a charging case.,headphones,black,Apple,bus
+L320,2026-10-17,"Missing grey North Face gloves, last seen Sangren Hall (the computer lab) on October 17. Identifying detail: fleece lined.",gloves,gray,North Face,sangren
+L321,2026-10-20,Lost my red Totes umbrella at Dunbar on Tuesday Oct 20. Detail: auto-open button.,umbrella,red,Totes,dunbar
+L322,2026-10-17,Grey gloves lost Saturday Oct 17 near Miller. Brand Under Armour. Touchscreen fingertips.,gloves,gray,Under Armour,miller
+L323,2026-10-16,"Missing light blue HP calculator, last seen the Bernhard (3rd floor) on October 16. Identifying detail: slide cover.",calculator,blue,HP,bernhard
+L324,2026-09-25,"Missing black Texas Instruments calculator, last seen Dunbar Hall (3rd floor) on 09/25. Identifying detail: name scratched on the back.",calculator,black,Texas Instruments,dunbar
+L325,2026-09-26,"Missing gray Under Armour gloves, last seen Student Recreation Center (the computer lab) on 9/26/2026. Identifying detail: touchscreen fingertips.",gloves,gray,Under Armour,src
+L326,2026-10-26,Black wallet lost October 26 near campus bus. Brand Coach. Bronco card inside.,wallet,black,Coach,bus
+L327,2026-10-17,Tan eyeglasses lost October 17 near the library. Brand Oakley. Tortoise shell frames.,glasses,brown,Oakley,waldo
+L328,2026-09-24,I think I left my black umbrella in a study room of rec center around 9/24/2026. It's a Repel (wooden handle).,umbrella,black,Repel,src
+L329,2026-10-10,Lost my black Motorola iPhone at Kohrman Hall on Oct 10. Detail: cracked screen.,phone,black,Motorola,kohrman
+L330,2026-11-10,Light blue calculator lost Tuesday Nov 10 near Wood. Brand Texas Instruments. Missing battery cover.,calculator,blue,Texas Instruments,wood
+L331,2026-09-30,"Please help! Lost a headphones - royal blue, Beats brand - somewhere around Schneider Hall on Wednesday Sep 30. Left earbud only.",headphones,blue,Beats,schneider
+L332,2026-09-21,White Bronco card lost 09/21 near engineering college. Brand WMU. In a lanyard sleeve.,id_card,white,WMU,floyd
+L333,2026-11-01,"Please help! Lost a phone charger - white, Apple brand - somewhere around Parkview campus on 11/01. Long cord.",charger,white,Apple,floyd
+L334,2026-09-28,Black charger lost 09/28 near chemistry. Brand Dell. Long cord.,charger,black,Dell,chem
+L335,2026-09-15,Lost my maroon Under Armour gloves at Miller on September 15. Detail: fleece lined.,gloves,red,Under Armour,miller
+L336,2026-11-01,"Missing pink Apple tablet, last seen Miller Auditorium (the lobby) on Nov 1. Identifying detail: folio cover.",tablet,pink,Apple,miller
+L337,2026-11-11,Lost my black HP calculator at Schneider Hall on Wednesday Nov 11. Detail: TI-84 Plus.,calculator,black,HP,schneider
+L338,2026-10-19,Lost my yellow Totes umbrella at Bernhard food court on Oct 19. Detail: folding.,umbrella,yellow,Totes,bernhard
+L339,2026-09-17,I think I left my grey headphones in the computer lab of math building around 09/17. It's a Sony (in a charging case).,headphones,gray,Sony,rood
+L340,2026-11-04,"Missing space gray Ray-Ban glasses, last seen art building (near the elevators) on Wednesday Nov 4. Identifying detail: tortoise shell frames.",glasses,silver,Ray-Ban,kohrman
+L341,2026-10-17,Tan sweatshirt lost 10/17 near Schneider Hall. Brand Champion. Size large.,hoodie,brown,Champion,schneider
+L342,2026-09-25,"Please help! Lost a iPhone - pink, Samsung brand - somewhere around bus on Friday Sep 25. Cracked screen.",phone,pink,Samsung,bus
+L343,2026-10-15,Lost my black Casio smartwatch at Miller on Oct 15. Detail: leather strap.,watch,black,Casio,miller
+L344,2026-10-02,Lost my light blue Herschel school bag at student union on 10/02. Detail: water bottle in the side pocket.,backpack,blue,Herschel,bernhard
+L345,2026-09-18,Black phone lost Friday Sep 18 near Dunbar. Brand Apple. Cracked screen.,phone,black,Apple,dunbar
+L346,2026-10-18,Green water bottle lost October 18 near Sangren. Brand Owala. Covered in stickers.,water_bottle,green,Owala,sangren
+L347,2026-09-03,I think I left my black gloves in a classroom of Valley Dining Center around Sep 3. It's a North Face (fleece lined).,gloves,black,North Face,valley
+L348,2026-10-01,Lost my yellow Owala bottle at Wood on 10/01. Detail: covered in stickers.,water_bottle,yellow,Owala,wood
+L349,2026-11-05,Grey tablet lost Nov 5 near main library. Brand Samsung. Apple pencil attached.,tablet,gray,Samsung,waldo
+L350,2026-09-16,"Missing olive JanSport book bag, last seen Chemistry Building (the restroom) on 9/16/2026. Identifying detail: laptop inside.",backpack,green,JanSport,chem
+L351,2026-10-24,"Missing gold Stanley bottle, last seen Dunbar (the hallway) on Saturday Oct 24. Identifying detail: dent on the bottom.",water_bottle,yellow,Stanley,dunbar
+L352,2026-09-04,I think I left my navy coat in near the elevators of rec center around 9/4/2026. It's a Patagonia (gloves in the pocket).,jacket,navy,Patagonia,src
+L353,2026-09-10,I think I left my brown winter coat in the lobby of business building around Sep 10. It's a Columbia (hood is detachable).,jacket,brown,Columbia,schneider
+L354,2026-09-17,Lost my gray Texas Instruments calculator at the Bernhard on Sep 17. Detail: name scratched on the back.,calculator,gray,Texas Instruments,bernhard
+L355,2026-11-10,"Missing pink Kate Spade wallet, last seen Waldo Library (the lobby) on Nov 10. Identifying detail: leather, worn edges.",wallet,pink,Kate Spade,waldo
+L356,2026-09-19,I think I left my royal blue water bottle in near the elevators of the auditorium around Saturday Sep 19. It's a Owala (dent on the bottom).,water_bottle,blue,Owala,miller
+L357,2026-09-11,"Missing silver HP computer, last seen education building (the restroom) on Friday Sep 11. Identifying detail: stickers on the lid.",laptop,silver,HP,sangren
+L358,2026-09-17,Lost my black Nike book bag at library on Sep 17. Detail: laptop inside.,backpack,black,Nike,waldo
+L359,2026-11-09,"Missing black Apple iPhone, last seen student union (the lobby) on 11/9/2026. Identifying detail: popsocket on the back.",phone,black,Apple,bernhard
+L360,2026-09-26,"Missing brown Nike hoodie, last seen the library (a table by the window) on September 26. Identifying detail: Broncos print.",hoodie,brown,Nike,waldo
+L361,2026-11-06,I think I left my blue graphing calculator in 2nd floor of student union around November 6. It's a Texas Instruments (name scratched on the back).,calculator,blue,Texas Instruments,bernhard
+L362,2026-09-27,I think I left my black laptop charger in near the elevators of Wood around Sunday Sep 27. It's a Anker (USB-C).,charger,black,Anker,wood
+L363,2026-09-08,Lost my black Dell MacBook at Wood on September 8. Detail: cracked corner.,laptop,black,Dell,wood
+L364,2026-10-14,Lost my maroon Oakley eyeglasses at the gym on 10/14/2026. Detail: thin metal frames.,glasses,red,Oakley,src
+L365,2026-11-01,Space gray watch lost November 1 near Haworth College of Business. Brand Apple. Metal band.,watch,silver,Apple,schneider
+L366,2026-09-09,I think I left my maroon jacket in a study room of Sangren Hall around September 9. It's a Columbia (gloves in the pocket).,jacket,red,Columbia,sangren
+L367,2026-10-14,I think I left my blue earbuds in near the elevators of student union around Wednesday Oct 14. It's a Sony (left earbud only).,headphones,blue,Sony,bernhard
+L368,2026-10-26,I think I left my gold hoodie in the computer lab of Sangren around Oct 26. It's a WMU Broncos (Broncos prit).,hoodie,yellow,WMU Broncos,sangren
+L369,2026-11-11,Lost my red Fossil wallet at campus bus on Nov 11. Detail: Bronco card inside.,wallet,red,Fossil,bus
+L370,2026-09-15,Lost my grey Texas Instruments graphing calculator at chem building on 9/15/2026. Detail: slide cover.,calculator,gray,Texas Instruments,chem
+L371,2026-10-19,I think I left my grey book bag in the computer lab of chemistry around 10/19/2026. It's a North Face (WMU patch on the front).,backpack,gray,North Face,chem
+L372,2026-11-02,I think I left my light blue cell phone in the lobby of CEAS building around Monday Nov 2. It's a Google Pixel (clear case).,phone,blue,Google Pixel,floyd
+L373,2026-09-28,"Missing blaack Dell laptop charger, last seen Haworth College of Business (the computer lab) on 9/28/2026. Identifying detail: USB-C.",charger,black,Dell,schneider
+L374,2026-09-19,"Please help! Lost a book bag - black, Nike brand - somewhere around Dunbar on Sep 19. Notebooks in the front pocket.",backpack,black,Nike,dunbar
+L375,2026-10-08,I think I left my light blue calculator in 3rd floor of dining hall around Oct 8. It's a Texas Instruments (TI-84 Plus).,calculator,blue,Texas Instruments,valley
+L376,2026-10-20,I think I left my space gray prescription glasses in a lecture hall of dining hall around 10/20. It's a Oakley (round frames).,glasses,silver,Oakley,valley
+L377,2026-11-12,"Please help! Lost a gloves - grey, Under Armour brand - somewhere around recreation center on Nov 12. Knit.",gloves,gray,Under Armour,src
+L378,2026-09-06,Black watch lost Sep 6 near Valley dining hall. Brand Fitbit. Leather strap.,watch,black,Fitbit,valley
+L379,2026-11-14,Lost my light blue HP calculator at Student Recreation Center on Saturday Nov 14. Detail: slide cover.,calculator,blue,HP,src
+L380,2026-10-19,Lost my silver Apple MacBook at bus on Oct 19. Detail: in a gray sleeve.,laptop,silver,Apple,bus
+L381,2026-11-10,Royal blue earbuds lost 11/10 near Wood. Brand Beats. In a charging case.,headphones,blue,Beats,wood
+L382,2026-09-05,Lost my gray Samsung tablet at Sangren on September 5. Detail: Apple Pencil attached.,tablet,gray,Samsung,sangren
+L383,2026-09-12,"Missing forest green Nalgene water bottle, last seen Valley (2nd floor) on Saturday Sep 12. Identifying detail: name written on tape.",water_bottle,green,Nalgene,valley
+L384,2026-09-15,"Please help! Lost a iPhone - pink, Samsung brand - somewhere around business building on Sep 15. Popsocket on the back.",phone,pink,Samsung,schneider
+L385,2026-11-05,"Missing gold Totes umbrella, last seen Valley (the front desk) on November 5. Identifying detail: wooden handle.",umbrella,yellow,Totes,valley
+L386,2026-09-12,Lost my gold Owala water bottle at Schneider on Saturday Sep 12. Detail: straw lid.,water_bottle,yellow,Owala,schneider
+L387,2026-10-19,"Missing silver HP laptop, last seen Chemistry Building (the front desk) on Monday Oct 19. Identifying detail: cracked corner.",laptop,silver,HP,chem
+L388,2026-11-01,Lost my silver Ford car keys at student center on 11/1/2026. Detail: on a WMU lanyard.,keys,silver,Ford,bernhard
+L389,2026-09-19,"Missing white Apple cell pohne, last seen education building (near the elevators) on 09/19. Identifying detail: case with stickers.",phone,white,Apple,sangren
+L390,2026-10-21,I think I left my white charger in 3rd floor of Schneider around 10/21/2026. It's a Samsung (frayed cable end).,charger,white,Samsung,schneider
+L391,2026-09-13,"Please help! Lost a umbrella - black, Totes brand - somewhere around engineering college on September 13. Folding.",umbrella,black,Totes,floyd
+L392,2026-10-15,Black MacBook lost Thursday Oct 15 near Parkview campus. Brand Lenovo. Stickers on the lid.,laptop,black,Lenovo,floyd
+L393,2026-10-23,"Please help! Lost a umbrella - gold, Repel brand - somewhere around Rood Hall on Friday Oct 23. One bent spoke.",umbrella,yellow,Repel,rood
+L394,2026-10-02,"Please help! Lost a keys - gold, Chevy brand - somewhere around art building on Friday Oct 2. Three keys.",keys,yellow,Chevy,kohrman
+L395,2026-11-06,"Please help! Lost a calculator - black, Texas Instruments brand - somewhere around SRC on Nov 6. Ti-84 plus.",calculator,black,Texas Instruments,src
+L396,2026-09-23,Grey calculator lost 09/23 near Dunbar. Brand Texas Instruments. Slide cover.,calculator,gray,Texas Instruments,dunbar
+L397,2026-09-20,"Please help! Lost a key ring - yellow, Toyota brand - somewhere around dining hall on September 20. Bottle opener keychain.",keys,yellow,Toyota,valley
+L398,2026-09-03,I think I left my pink tablet in a classroom of Dunbar Hall around Thursday Sep 3. It's a Amazon Fire (keyboard case).,tablet,pink,Amazon Fire,dunbar
+L399,2026-10-23,Lost my black Repel umbrella at Wood Hall on Friday Oct 23. Detail: one bent spoke.,umbrella,black,Repel,wood
