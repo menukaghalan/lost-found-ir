@@ -1,16 +1,17 @@
-# One-click deploy on Render: New > Blueprint > pick this repo.
+# One-click deploy on Render: New > Blueprint > pick this repo (branch br2).
+# Free plan: $0, sleeps after 15 min without traffic (first request then takes ~30-60 s to wake up),
+# and the SQLite file lives on the container's own disk, so every restart/redeploy re-seeds fresh demo data.
+# For a permanent deployment: plan: starter and add a disk mounted at /data (see README, "Deploy").
 services:
   - type: web
     name: bronco-lost-found
     runtime: docker
-    plan: starter            # a persistent disk needs a paid instance; use "free" for a throwaway demo (data resets)
+    plan: free
+    branch: br2
+    autoDeploy: true
     healthCheckPath: /api/health
     envVars:
       - key: STAFF_PIN
-        generateValue: true  # shown in the Render dashboard
+        generateValue: true  # shown in the Render dashboard > Environment
       - key: SECRET_KEY
         generateValue: true
-    disk:
-      name: data
-      mountPath: /data
-      sizeGB: 1

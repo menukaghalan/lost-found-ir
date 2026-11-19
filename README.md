@@ -1,13 +1,15 @@
 # Bronco Lost & Found
 
 **A campus lost-and-found matching system for Western Michigan University.** Owners and finders describe the same
-object in completely different words ("black JanSport backpack, Waldo Library" vs "dark laptop bag, Sangren").
-This project matches them anyway, using a two-stage retrieval system with a learning-to-rank model, and wraps it in
-a working web app with claims, alerts and a staff dashboard.
+object in completely different words: *"black JanSport backpack, Waldo Library"* vs *"dark laptop bag, Sangren"*.
+This project matches them anyway, using an information-retrieval engine written from scratch plus a learning-to-rank
+model, and wraps it in a working web app with private tracking links, claims, automatic alerts and a staff dashboard.
 
-![CI](../../actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/menukaghalan/lost-found-ir/actions/workflows/ci.yml/badge.svg?branch=br2)](https://github.com/menukaghalan/lost-found-ir/actions/workflows/ci.yml)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/menukaghalan/lost-found-ir/tree/br2)
 
-<p align="center"><img src="docs/screenshots/track.png" width="820" alt="Owner's tracking page with ranked matches, confidence and reasons"></p>
+<p align="center"><img src="docs/screenshots/demo.gif" width="860" alt="Animated walkthrough: an owner reports a lost backpack, a finder logs a 'dark laptop bag', the owner is alerted, claims it, and staff approve the claim"></p>
+<p align="center"><i>The whole flow in 25 seconds: report → finder logs it in other words → automatic alert → claim → staff approve → reunited.</i></p>
 
 | | Success@5 | MRR | NDCG@5 |
 |---|---|---|---|
@@ -21,7 +23,39 @@ a working web app with claims, alerts and a staff dashboard.
 
 ---
 
-## What the app does
+## Contents
+
+1. [The problem](#1-the-problem)
+2. [What the app does](#2-what-the-app-does) (with screenshots)
+3. [System architecture](#3-system-architecture)
+4. [How matching works](#4-how-matching-works)
+5. [The data](#5-the-data)
+6. [Experiments and results](#6-experiments-and-results)
+7. [Run it locally](#7-run-it-locally)
+8. [Live demo script](#8-live-demo-script-5-minutes) (for presenting)
+9. [Deploy it](#9-deploy-it)
+10. [API](#10-api) · [Configuration](#11-configuration) · [Project layout](#12-project-layout) · [Limitations](#13-limitations-honestly)
+
+---
+
+## 1. The problem
+
+A campus lost-and-found desk is a search problem with an unusual twist: **the query and the document are written
+by two different people who have never met**.
+
+| The owner writes… | The finder writes… | Why keyword search fails |
+|---|---|---|
+| "black **JanSport backpack**" | "dark **laptop bag**, looks like jansport" | different words for the same type and colour |
+| "lost it at **Waldo Library**" | "found near **Sangren**" | finders record where they picked it up, often the next building over |
+| "**Hydro Flask**" | "hydroflask", "hydro flsk" | brand spelled differently or misspelled |
+| "lost on **11/17**" | "found **Nov 18**" | dates in any format; a found item can't predate the loss |
+
+A plain search engine (standard tokenizer + TF-IDF) puts the right item in the top 5 only **43%** of the time.
+This project gets that to **95%** and explains *why* each match was suggested.
+
+---
+
+## 2. What the app does
 
 | Who | Flow |
 |---|---|
@@ -30,36 +64,85 @@ a working web app with claims, alerts and a staff dashboard.
 | **Staff** | PIN-protected dashboard: **claims review** (owner's private detail side by side with the item and photo), a **triage queue** of open reports sorted by best-match confidence, the **alerts outbox** and an **activity log**. Approving a claim reunites both items and notifies the owner. |
 | **Everyone** | Browse/search unclaimed items, a public **Insights** page (live stats + offline evaluation), and a JSON **API**. |
 
-<table><tr>
-<td><img src="docs/screenshots/home.png" alt="Home"></td>
-<td><img src="docs/screenshots/staff_claims.png" alt="Staff claims review"></td>
-</tr><tr>
-<td><img src="docs/screenshots/staff_triage.png" alt="Staff triage queue"></td>
-<td><img src="docs/screenshots/insights.png" alt="Insights"></td>
-</tr></table>
+### Screens, in the order of the demo
 
-## How matching works
+| | |
+|---|---|
+| <img src="docs/screenshots/home.png" alt="Home page"><br>**Home.** Live stats and the two entry points. | <img src="docs/screenshots/report.png" alt="Lost item form"><br>**Report a lost item.** Free text; the structured fields are optional. |
+| <img src="docs/screenshots/found.png" alt="Found item form"><br>**Log a found item.** The finder words it differently and picks a different building. | <img src="docs/screenshots/thanks.png" alt="Finder thank-you page"><br>**Finder confirmation.** Shows how many owners were alerted. |
+| <img src="docs/screenshots/track.png" alt="Owner's tracking page"><br>**Owner's tracking page.** 94% strong match, with a reason for every attribute. | <img src="docs/screenshots/claim.png" alt="Claim form"><br>**"This is mine".** The owner adds a detail that isn't in the public description. |
+| <img src="docs/screenshots/staff_claims.png" alt="Staff claims review"><br>**Staff claims review.** Private detail next to the item, plus model confidence. | <img src="docs/screenshots/reunited.png" alt="Reunited page"><br>**Reunited.** The owner sees where to pick it up; the activity log records every step. |
+| <img src="docs/screenshots/staff_triage.png" alt="Staff triage queue"><br>**Triage queue.** Open reports ordered by how likely a match is already waiting. | <img src="docs/screenshots/insights.png" alt="Insights page"><br>**Insights.** Live numbers plus the offline evaluation. |
+| <img src="docs/screenshots/browse.png" alt="Browse page"><br>**Browse.** Public search over unclaimed items with the same engine. | <img src="docs/screenshots/api.png" alt="API page"><br>**API.** JSON endpoints for matching, stats and health checks. |
 
-```
-lost report ─▶ Analyse ─────────────▶ Retrieve (recall) ──────────────────▶ Re-rank (precision) ─▶ confidence + reasons
-               attribute-aware        BM25 on attribute index (top 50)      LightGBM, 25 features:
-               tokenizer, stopwords,  ∪ BM25 on char 3-gram index (top 20)  lexical scores, exact / similar /
-               Porter stemming        ≈95% of true matches survive          conflicting attributes, building
-                                                                            adjacency, date gap
-```
+**Privacy by design:** owners never need an account (the tracking link is the credential), contact details and
+finder photos are staff-only, and a claim must include a detail that is *not* in the public description.
 
-1. **Attribute-aware tokenizer** (`lfir/analysis.py`): longest-match phrase detection over a campus lexicon adds
-   canonical tokens next to the words: `"dark laptop bag"` → `COLOR_black COLOR_navy TYPE_backpack`,
-   `"CEAS"` → `LOC_floyd`. It also parses dates in any format and fixes one-letter typos (`bottel` → `bottle`),
-   with a protected list so real words aren't "corrected" (`patch` must not become `watch`).
-2. **Inverted index + TF / TF-IDF / BM25 + RM3**, written from scratch (`lfir/engine.py`).
-3. **Campus knowledge** (`lfir/campus.py`): which buildings are adjacent, which colours people confuse.
-4. **Learning-to-rank** (`lfir/ranker.py`): a LightGBM classifier gives P(true match), shown as the confidence %.
-   The same features drive the human-readable reasons.
+---
 
-## Experiments
+## 3. System architecture
 
-`python scripts/run_experiments.py` runs everything (~1 minute) and writes `results/` and `figures/`.
+<p align="center"><img src="docs/diagrams/architecture.svg" width="900" alt="Architecture: owners, finders, staff and API clients use the Flask app, which calls the lfir matching engine and stores data in SQLite; offline scripts generate the data, run experiments and train the LightGBM model that the app loads at start-up; GitHub Actions tests every push and Render serves the Docker image"></p>
+
+- **Online:** a single Flask app (`webapp/app.py`) serves every page and API. It keeps the search index in memory and
+  rebuilds it when items change, so one gunicorn worker with 4 threads is enough for a campus.
+- **Engine:** `lfir/` is a small IR library with no search-engine dependencies. Tokenizers, inverted index, TF,
+  TF-IDF, BM25 and RM3 are all written from scratch; LightGBM is the only ML dependency.
+- **Offline:** `scripts/data_gen.py` builds the labelled collection, `scripts/run_experiments.py` runs E1–E7 and
+  writes `models/ranker.txt`, which the app loads at start-up.
+- **Ship it:** every push to `br2` runs the tests on GitHub Actions; Render builds the `Dockerfile` and serves it.
+
+---
+
+## 4. How matching works
+
+<p align="center"><img src="docs/diagrams/pipeline.svg" width="900" alt="Pipeline: a lost report is analysed by the attribute-aware tokenizer, candidates are retrieved with BM25 from an attribute index and a character 3-gram index, then re-ranked by LightGBM with 25 features, producing a confidence and reasons"></p>
+
+1. **Analyse: attribute-aware tokenizer** (`lfir/analysis.py`). A longest-match phrase detector over a campus
+   lexicon adds canonical tokens next to the words: `"dark laptop bag"` → `COLOR_black COLOR_navy TYPE_backpack`,
+   `"CEAS"` → `LOC_floyd`. It parses dates in any format (`11/17`, `Nov 17`, `Monday Nov 17`) and fixes one-letter
+   typos (`bakpack` → `backpack`, `bottel` → `bottle`), with a protected list so real words aren't "corrected"
+   (`patch` must not become `watch`). Stopword removal and Porter stemming are applied on top.
+2. **Retrieve for recall** (`lfir/engine.py`). An inverted index with TF / TF-IDF / BM25 / RM3. Two indexes are
+   searched: BM25 over the attribute-aware tokens (top 50) **∪** BM25 over character 3-grams (top 20), which catches
+   spellings the lexicon has never seen. About 95% of true matches survive this stage.
+3. **Campus knowledge** (`lfir/campus.py`). Which buildings are next to each other (an item lost in Waldo is often
+   turned in at Sangren), which colours people confuse (black/navy, gray/silver), and the drop-off desks.
+4. **Re-rank for precision** (`lfir/ranker.py`). A LightGBM model scores each candidate with **25 features**:
+   lexical scores and ranks from both indexes; exact / similar / conflicting item type, colour, brand and place;
+   building adjacency; the date gap (a found date before the loss date is impossible); and lengths. Its output,
+   P(true match), is the **confidence %** shown in the app.
+5. **Explain.** The same features become the human-readable reasons chips (✓ / ≈ / ✕), so staff and owners can see
+   *why* a match was suggested instead of trusting a black box.
+
+The same `Matcher` runs in both directions: owner → found items (tracking page, API) and finder → open lost
+reports (automatic alerts, staff triage).
+
+---
+
+## 5. The data
+
+No public campus lost-and-found dataset exists, so `scripts/data_gen.py` generates a realistic one for a WMU
+semester (seed 42):
+
+| File | Contents |
+|---|---|
+| `data/found_items.csv` | **2,000 found items**: the document collection (400 true matches + 1,600 distractors) |
+| `data/lost_reports.csv` | **400 lost reports**: the queries, each with exactly one true match |
+| `data/qrels.csv` | **1,418 graded judgements**: 2 = the exact item, 1 = plausible (same type + colour family, found −1…+5 days from the loss), 0 = everything else |
+| `data/heldout/` | a second collection generated with a different seed, never used for training |
+| `data/trec/` | the same data in TREC format (topics, qrels, docs) so it can be loaded into Terrier / PyTerrier |
+
+The generator simulates the real vocabulary gap: owners know the brand, exact colour and where they *think* they
+lost it; finders use generic words ("dark bag"), skip or misspell brands, record a nearby building, and make
+typos. To keep the evaluation honest, the tokenizer lexicon was written separately and **deliberately misses** some
+generator vocabulary (`knapsack`, `billfold`, `TNF`, `blk`, `parka`, `spectacles`, …).
+
+---
+
+## 6. Experiments and results
+
+`python scripts/run_experiments.py` runs everything (~1 minute) and writes `results/` (CSVs) and `figures/` (PNGs).
 
 | # | Experiment | Finding |
 |---|---|---|
@@ -71,20 +154,27 @@ lost report ─▶ Analyse ─────────────▶ Retrieve (
 | E6 | Learning-to-rank: logistic regression, LambdaMART, LightGBM binary; feature-group ablation | LTR +0.27 NDCG@5 over the best hand-tuned system. Date and attribute-conflict features matter most; char n-gram features add nothing on top |
 | E7 | Re-evaluate on a **held-out collection** generated with a different seed | LTR keeps its gains (94% Success@5), so it isn't memorising the training set |
 
-<p align="center">
-<img src="figures/fig4_headline.png" width="640" alt="Headline results"><br>
-<img src="figures/fig7_success_at_k.png" width="480" alt="Success at k"> <img src="figures/fig6_ablation.png" width="420" alt="Ablation">
-</p>
+**Metrics:** P@5, R@5, F1@5 and MAP (relevant = true match or plausible candidate); Success@k and MRR (true match
+only); NDCG@5 (graded: 2 = true match, 1 = plausible). Significance uses paired randomization tests over queries.
 
-Metrics: P@5, R@5, F1@5, MAP (relevant = true match or plausible candidate), Success@k and MRR (true match),
-NDCG@5 (graded: 2 = true match, 1 = same type + colour within the date window).
+| | |
+|---|---|
+| <img src="figures/fig4_headline.png" alt="Headline results"><br>**Headline:** each stage of the system adds a large, significant gain. | <img src="figures/fig7_success_at_k.png" alt="Success at k"><br>**Success@k:** how often the right item is in the top k. |
+| <img src="figures/fig1_all_configs.png" alt="All 36 configurations"><br>**E1:** all 36 tokenizer × stemming × stopwords × ranking configurations. | <img src="figures/fig2_main_effects.png" alt="Main effects"><br>**E2:** main effect of each factor; the tokenizer matters most. |
+| <img src="figures/fig3_bm25_sweep.png" alt="BM25 parameter sweep"><br>**E3:** BM25 k1 / b sweep: flat, so no fragile tuning. | <img src="figures/fig5_feature_importance.png" alt="Feature importance"><br>**E6:** which of the 25 features the LightGBM model relies on. |
+| <img src="figures/fig6_ablation.png" alt="Feature-group ablation"><br>**E6 ablation:** removing date or conflict features hurts most. | Full numbers: [`results/`](results/) · worked examples: [`results/examples.md`](results/examples.md) · model details: [`models/model_card.json`](models/model_card.json) |
 
-## Run it
+---
+
+## 7. Run it locally
 
 ```bash
 pip install -r requirements.txt
 python webapp/app.py                  # http://127.0.0.1:5000   staff PIN: bronco
 ```
+
+> **macOS:** LightGBM needs the OpenMP runtime. Run `brew install libomp` once, otherwise the app can't load the
+> model (`Library not loaded: @rpath/libomp.dylib`). Linux and the Docker image already include it.
 
 The first start seeds a demo database: 2,000 found items, 400 lost reports, 70 already reunited and 6 pending claims,
 with dates shifted to end today. To start empty, set `LF_SEED=0`. To reset, delete `webapp/lostfound.db`.
@@ -95,35 +185,90 @@ python scripts/run_experiments.py      # all experiments + retrains models/ranke
 pytest -q                              # 22 unit + end-to-end tests
 ```
 
-**Try this demo flow:** report a lost item → log a found item describing the same thing differently → open the
-owner's tracking link (alert + match at the top) → "This is mine" → sign in as staff → approve the claim.
+---
 
-### Configuration
+## 8. Live demo script (5 minutes)
 
-| Variable | Default | Purpose |
+**Before you present:** open the live URL 5 minutes early (the free server sleeps after 15 minutes idle and takes
+30–60 s to wake up), and have the staff PIN ready (Render dashboard → your service → *Environment* → `STAFF_PIN`).
+
+| Step | Do this | Point out |
 |---|---|---|
-| `STAFF_PIN` | `bronco` | staff sign-in (**change it**) |
-| `SECRET_KEY` | random per start | session signing (set it in production) |
-| `LF_DB` / `UPLOAD_DIR` | `webapp/` | SQLite file / photo folder |
-| `ALERT_THRESHOLD` | `0.5` | confidence needed to alert an owner |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | unset | send real emails; otherwise alerts are in-app and in the outbox |
-| `LF_SEED` | `1` | seed demo data on first start |
+| 1 | Open the **home page** | The problem in one card: same item, different words. Live stats from the seeded semester. |
+| 2 | **I lost something** → *"Lost my black JanSport backpack with a WMU patch on the front and a MacBook inside"*, Waldo Library, date **2 days ago**, any email | Free text is enough; the fields are optional. |
+| 3 | Submit → the **tracking page** | Private link, no account. No strong match yet: nobody has turned it in. Copy the URL. |
+| 4 | **I found something** → *"Dark laptop bag, looks like jansport, has a WMU patch. Found near the elevators."*, Sangren Hall, date **yesterday** | Different words, different building, no brand field. |
+| 5 | Submit | "We just alerted 1 owner": the system matched it to the report instantly. |
+| 6 | Open the tracking URL again | **~94% strong match** at the top, with reasons: ✓ type, ✓ colour, ✓ brand, ≈ place (Waldo and Sangren are adjacent), ✓ date. An alert in the sidebar. |
+| 7 | **This is mine** → *"Kalamazoo Wings keychain on the zipper"* | The private detail is only shown to staff. |
+| 8 | **Staff** → sign in → **Claims** (scroll to the newest) | Staff see the owner's detail next to the item and the model's confidence. **Approve.** |
+| 9 | Tracking URL once more | **Reunited**: pickup desk, full activity history, owner notified. |
+| 10 | **Insights** page, then `/api/match?q=black+jansport+backpack+waldo&date=…` | The evaluation numbers, and the same engine as a JSON API. |
 
-### Deploy
+> **Date gotcha:** the engine treats "found before it was lost" as impossible, so date the lost report a few days
+> *before* the found item. A lost report dated today will only match items found today or later.
 
-- **Docker:** `docker build -t bronco-lost-found . && docker run -p 8000:8000 -v $PWD/.data:/data bronco-lost-found`
-- **Render:** New → Blueprint → pick this repo (`render.yaml` sets up the container, a persistent disk, a generated PIN and a health check).
+---
 
-## API
+## 9. Deploy it
+
+### Render (free, recommended for the demo)
+
+`render.yaml` is a Render Blueprint already set to the **free plan** and the **`br2`** branch.
+
+1. Sign in at [render.com](https://render.com) with GitHub.
+2. Click the **Deploy to Render** button at the top of this README (or *New → Blueprint* and pick this repo).
+3. Wait for the Docker build (~5 minutes the first time). Render health-checks `/api/health`.
+4. Your app is live at `https://<service-name>.onrender.com`. The staff PIN is generated: find it under
+   *Environment → `STAFF_PIN`* (or set your own there).
+
+If the repo isn't under your GitHub account and Render can't see it: *New → Web Service → Public Git Repository*,
+paste `https://github.com/menukaghalan/lost-found-ir`, branch `br2`, runtime **Docker**, instance **Free**, add
+environment variables `STAFF_PIN` and `SECRET_KEY`, and set the health check path to `/api/health`.
+
+**Free-plan behaviour:** the service sleeps after 15 minutes without traffic, and the SQLite file lives on the
+container's disk, so every restart or redeploy re-seeds a fresh demo semester. For a permanent deployment, change
+`plan: free` to `plan: starter` in `render.yaml` and add a persistent disk mounted at `/data`.
+
+### Docker (anywhere)
+
+```bash
+docker build -t bronco-lost-found .
+docker run -p 8000:8000 -v $PWD/.data:/data bronco-lost-found      # http://localhost:8000
+```
+
+### Why not GitHub Pages or Netlify?
+
+They only host static files. This app needs a running Python server for the LightGBM model, the SQLite database,
+photo uploads, staff sign-in and alerts, so it needs a host that runs containers (Render, Hugging Face Spaces,
+Fly.io, Railway, or any VM).
+
+---
+
+## 10. API
 
 ```
 GET /api/match?q=black+jansport+backpack+waldo&date=2026-11-17&k=5
 GET /api/stats
 GET /api/health
 ```
-Each match returns `id`, `confidence`, `strength`, `held_at` and a list of `reasons`. See `/api` in the app.
+Each match returns `id`, `description`, `found_on`, `held_at`, `confidence`, `strength` and a list of `reasons`
+(`status` ok / partial / bad, `field`, `detail`). `date` is when the item was lost (defaults to today). See `/api` in
+the app.
 
-## Project layout
+## 11. Configuration
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `STAFF_PIN` | `bronco` | staff sign-in (**change it** in production; Render generates one) |
+| `SECRET_KEY` | random per start | session signing (set it in production) |
+| `LF_DB` / `UPLOAD_DIR` | `webapp/` | SQLite file / photo folder (`/data/...` in Docker) |
+| `ALERT_THRESHOLD` | `0.5` | confidence needed to alert an owner |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | unset | send real emails; otherwise alerts are in-app and in the outbox |
+| `LF_SEED` | `1` | seed demo data on first start |
+| `PORT` | `5000` (local) / `8000` (Docker) | port to listen on |
+
+## 12. Project layout
 
 ```
 lfir/                 the IR library
@@ -137,25 +282,21 @@ webapp/               Flask app + templates
 models/               ranker.txt (trained model) + model_card.json
 data/                 generated collection (+ data/heldout, + TREC-format export for Terrier/PyTerrier)
 results/, figures/    experiment outputs
+docs/                 screenshots, demo GIF, architecture + pipeline diagrams
 tests/                pytest suite (engine + app end to end)
+Dockerfile, render.yaml, Makefile, .github/workflows/ci.yml
 ```
 
-## Limitations, honestly
+## 13. Limitations, honestly
 
-- **The data is synthetic.** No public campus lost-and-found dataset exists, so `scripts/data_gen.py` simulates owner
-  and finder vocabularies, vague colours, misspelled brands, nearby-building mix-ups and typos. To keep evaluation
-  fair, the tokenizer lexicon was written separately and deliberately misses some generator vocabulary (`knapsack`,
-  `billfold`, `TNF`, `blk`, `parka`, `spectacles`, …). The held-out collection uses a different seed but the **same
-  generator**, so the LTR numbers show it generalises across samples, not to real-world writing. Expect smaller gains
-  on real reports.
-- **The way to fix that is built in:** every staff "Approve" or "Reunite" is a real relevance judgement. Export those
-  pairs, add them to the training data and re-run `scripts/run_experiments.py`.
+- **The data is synthetic.** The held-out collection uses a different seed but the **same generator**, so the LTR
+  numbers show it generalises across samples, not to real-world writing. Expect smaller gains on real reports.
+- **The way to fix that is built in:** every staff "Approve" is a real relevance judgement. Export those pairs, add
+  them to the training data and re-run `scripts/run_experiments.py`.
 - Staff auth is a shared PIN. A real deployment should use university SSO. SQLite + one worker is fine for one campus.
 
-## Roadmap
-
-WMU SSO sign-in · photo-to-photo similarity for finder uploads · SMS alerts · auto-expire reports after 60 days ·
-retrain from staff-confirmed matches · multi-campus support.
+**Roadmap:** WMU SSO sign-in · photo-to-photo similarity for finder uploads · SMS alerts · auto-expire reports after
+60 days · retrain from staff-confirmed matches · multi-campus support.
 
 ## License
 

@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 470" width="1080" height="470" font-family="Inter, Helvetica, Arial, sans-serif">
+  <title>How a lost report is matched to found items</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6b4a2b"/>
+    </marker>
+    <style>
+      .box{fill:#fff;stroke:#d9cbb8;stroke-width:1.5}
+      .k{font-size:11px;font-weight:700;letter-spacing:1.4px;fill:#a0742f}
+      .h{font-size:16px;font-weight:800;fill:#2b1a0c}
+      .s{font-size:12.5px;fill:#5d4a38}
+      .m{font-family:Menlo, Consolas, monospace;font-size:11.5px;fill:#2b1a0c}
+      .ok{fill:#e3f3e8;stroke:#a8d8b6}
+      .near{fill:#fdf0d6;stroke:#ecd08f}
+      .chip{font-size:11.5px;fill:#1f5c34}
+      .chipn{font-size:11.5px;fill:#7a5512}
+      .ln{stroke:#6b4a2b;stroke-width:1.8;fill:none}
+    </style>
+  </defs>
+  <rect width="1080" height="470" rx="14" fill="#faf6ef"/>
+  <text x="30" y="42" font-size="22" font-weight="800" fill="#2b1a0c">How a lost report is matched to found items</text>
+  <text x="30" y="66" class="s">Every request runs this pipeline in a few milliseconds. The same model scores matches for owners, finders, staff and the API.</text>
+
+  <!-- 1 input -->
+  <rect class="box" x="30" y="90" width="180" height="250" rx="12"/>
+  <text x="46" y="116" class="k">INPUT</text>
+  <text x="46" y="140" class="h">Lost report</text>
+  <text x="46" y="170" class="s">"Lost my black</text>
+  <text x="46" y="188" class="s">JanSport bakpack at</text>
+  <text x="46" y="206" class="s">Waldo Library on</text>
+  <text x="46" y="224" class="s">11/17"</text>
+  <text x="46" y="258" class="s">+ optional type, colour,</text>
+  <text x="46" y="276" class="s">building and date fields</text>
+  <text x="46" y="316" class="s" font-style="italic">free text, typos allowed</text>
+
+  <!-- 2 analyse -->
+  <rect class="box" x="240" y="90" width="230" height="250" rx="12"/>
+  <text x="256" y="116" class="k">1 · ANALYSE</text>
+  <text x="256" y="140" class="h">Attribute-aware tokenizer</text>
+  <text x="256" y="162" class="s">analysis.py + campus lexicon</text>
+  <text x="256" y="192" class="m">black</text><text x="340" y="192" class="m" font-weight="700">COLOR_black</text>
+  <text x="256" y="210" class="m">jansport</text><text x="340" y="210" class="m" font-weight="700">BRAND_jansport</text>
+  <text x="256" y="228" class="m">bakpack →</text><text x="340" y="228" class="m" font-weight="700">TYPE_backpack</text>
+  <text x="256" y="246" class="m">waldo</text><text x="340" y="246" class="m" font-weight="700">LOC_waldo</text>
+  <text x="256" y="264" class="m">11/17</text><text x="340" y="264" class="m" font-weight="700">DATE_20261117</text>
+  <text x="256" y="294" class="s">typo fix, stopwords, Porter</text>
+  <text x="256" y="312" class="s">stemming, phrase detection</text>
+
+  <!-- 3 retrieve -->
+  <rect class="box" x="500" y="90" width="230" height="250" rx="12"/>
+  <text x="516" y="116" class="k">2 · RETRIEVE (RECALL)</text>
+  <text x="516" y="140" class="h">BM25 on two indexes</text>
+  <text x="516" y="162" class="s">engine.py, written from scratch</text>
+  <rect x="516" y="180" width="198" height="40" rx="7" fill="#f4ede2"/>
+  <text x="528" y="197" class="s" font-weight="700" fill="#2b1a0c">attribute index → top 50</text>
+  <text x="528" y="212" class="s">words + canonical tokens</text>
+  <text x="608" y="238" font-size="16" font-weight="800" fill="#a0742f" text-anchor="middle">∪</text>
+  <rect x="516" y="248" width="198" height="40" rx="7" fill="#f4ede2"/>
+  <text x="528" y="265" class="s" font-weight="700" fill="#2b1a0c">char 3-gram index → top 20</text>
+  <text x="528" y="280" class="s">catches spellings we missed</text>
+  <text x="516" y="314" class="s">≈ 95% of true matches survive</text>
+
+  <!-- 4 rerank -->
+  <rect class="box" x="760" y="90" width="290" height="250" rx="12" stroke="#f6c400" stroke-width="2.5"/>
+  <text x="776" y="116" class="k">3 · RE-RANK (PRECISION)</text>
+  <text x="776" y="140" class="h">LightGBM, 25 features</text>
+  <text x="776" y="162" class="s">ranker.py → P(true match)</text>
+  <text x="776" y="190" class="s">• BM25 / TF-IDF scores and ranks</text>
+  <text x="776" y="210" class="s">• type, colour, brand, place:</text>
+  <text x="788" y="228" class="s">exact · similar · conflicting</text>
+  <text x="776" y="248" class="s">• building adjacency (Waldo ↔ Sangren)</text>
+  <text x="776" y="268" class="s">• date gap, "found before lost" = impossible</text>
+  <text x="776" y="288" class="s">• description and query length</text>
+  <text x="776" y="318" class="s" font-style="italic">trained on 400 labelled reports</text>
+
+  <path class="ln" d="M210,215 H237" marker-end="url(#a)"/>
+  <path class="ln" d="M470,215 H497" marker-end="url(#a)"/>
+  <path class="ln" d="M730,215 H757" marker-end="url(#a)"/>
+  <path class="ln" d="M905,340 V362" marker-end="url(#a)"/>
+
+  <!-- output -->
+  <rect x="30" y="366" width="1020" height="80" rx="12" fill="#4a2e17"/>
+  <text x="50" y="392" class="k" fill="#f6c400">OUTPUT SHOWN TO THE OWNER</text>
+  <circle cx="78" cy="420" r="17" fill="none" stroke="#3fae6a" stroke-width="5"/>
+  <text x="78" y="424" font-size="11" font-weight="800" fill="#fff" text-anchor="middle">94%</text>
+  <text x="108" y="416" font-size="14" font-weight="700" fill="#fff">"Dark laptop bag, looks like jansport, has a WMU patch."</text>
+  <text x="108" y="434" font-size="12" fill="#f3e7d6">Strong match · found 1 day later · Sangren Hall</text>
+  <rect class="ok" x="556" y="404" width="110" height="24" rx="12"/><text x="568" y="420" class="chip">✓ type: backpack</text>
+  <rect class="ok" x="674" y="404" width="96" height="24" rx="12"/><text x="686" y="420" class="chip">✓ colour: black</text>
+  <rect class="ok" x="778" y="404" width="104" height="24" rx="12"/><text x="790" y="420" class="chip">✓ brand: jansport</text>
+  <rect class="near" x="890" y="404" width="146" height="24" rx="12"/><text x="902" y="420" class="chipn">≈ place: waldo / sangren</text>
+</svg>
