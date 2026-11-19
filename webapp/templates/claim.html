@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block body %}
+<div style="max-width:720px">
+<h1>Claim this item</h1>
+<p class="sub">Tell us something only the owner would know. It isn't in the public description: a mark, a sticker, what's inside, a lock-screen photo. Staff compare it with the item before handing it over.</p>
+{% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+<div class="grid g2" style="margin-bottom:16px">
+  <div class="card"><span class="tag lost">Your report</span><p style="margin:6px 0 0">{{ lost.description }}</p></div>
+  <div class="card"><span class="tag found">Found item #{{ found.id }}</span><p style="margin:6px 0 0">{{ found.description }}</p><div class="meta">Held at {{ found.dropoff }}</div></div>
+</div>
+<form method="post" class="card">{{ csrf() }}
+  <div class="field"><label for="proof">Private detail</label>
+    <textarea id="proof" name="proof" required minlength="10" placeholder="e.g. There's a Detroit Lions sticker on the bottom and my initials KS inside the front pocket."></textarea></div>
+  <button class="btn">Send claim to staff</button>
+  <a class="btn ghost" href="{{ url_for('track', token=lost.token) }}">Back</a>
+</form>
+</div>
+{% endblock %}

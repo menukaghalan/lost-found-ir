@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ring, reasons, csrf with context %}
+{% block body %}
+{% if new %}<div class="alert info"><b>Bookmark this page.</b> It's your private link for this report. We'll {{ 'email you at ' ~ item.contact if item.contact else 'alert you' }} when a strong new match is turned in.</div>{% endif %}
+
+<div class="grid" style="grid-template-columns:minmax(0,2fr) minmax(260px,1fr);align-items:start">
+<div>
+  <span class="tag lost">Lost report #{{ item.id }}</span> <span class="pill {{ item.status }}" style="margin-left:6px">{{ {'open':'Searching','matched':'Reunited','closed':'Closed'}[item.status] }}</span>
+  <h1 style="margin-top:8px;font-size:24px">{{ item.description }}</h1>
+  <p class="meta">Lost {{ item.event_date }}{% if item.building %} · {{ BUILDINGS[item.building] }}{% endif %}{% if item.category %} · {{ CATEGORIES[item.category] }}{% endif %}{% if item.color %} · {{ item.color }}{% endif %}</p>
+
+  {% if matched %}
+  <div class="card" style="border-color:#bfe3cf;background:#f6fcf8">
+    <h3>🎉 Your item is ready for pickup</h3>
+    <p style="margin:6px 0">{{ matched.description }}</p>
+    <p class="meta">Pick up at <b>{{ matched.dropoff }}</b>. Bring a photo ID.</p>
+  </div>
+  {% elif item.status == 'open' %}
+  <h2>Best matches right now</h2>
+  <div class="card">
+  {% for c in matches %}
+    <div class="match">
+      {{ ring(c.pct, c.strength) }}
+      <div>
+        <span class="pill {{ c.strength }}">{{ c.strength|capitalize }} match</span>
+        <div style="margin-top:6px"><a href="{{ url_for('item', item_id=c.row.id) }}">{{ c.row.description }}</a></div>
+        <div class="meta">Found {{ c.row.event_date }} · held at {{ c.row.dropoff }}</div>
+        {{ reasons(c.reasons) }}
+      </div>
+      <div class="act right">
+        {% set cl = claims.get(c.row.id) %}
+        {% if cl %}<span class="pill {{ cl.status }}">Claim {{ cl.status }}</span>
+        {% else %}<a class="btn sm" href="{{ url_for('claim', token=item.token, found_id=c.row.id) }}">This is mine</a>{% endif %}
+        {% if is_staff %}
+        <form method="post" action="{{ url_for('staff_match') }}" style="margin-top:8px">{{ csrf() }}
+          <input type="hidden" name="lost_id" value="{{ item.id }}"><input type="hidden" name="found_id" value="{{ c.row.id }}">
+          <input type="hidden" name="back" value="{{ request.path }}"><button class="btn sm ok">Staff: confirm</button></form>
+        {% endif %}
+      </div>
+    </div>
+  {% else %}
+    <p class="meta">Nothing similar has been turned in yet. We'll keep looking and alert you as soon as something matches.</p>
+  {% endfor %}
+  </div>
+  <p class="meta">Confidence comes from a model trained on matched reports. Green ✓ means the detail agrees, amber ≈ means close (similar colour, nearby building), red ✕ means it disagrees.</p>
+  {% endif %}
+</div>
+
+<aside>
+  <div class="card">
+    <h3>Activity</h3>
+    <ul class="timeline" style="margin-top:12px">
+      {% for e in events %}
+      <li><b>{{ {'created':'Report filed','alert':'Match alert sent','claim':'You claimed an item','claim_rejected':'Claim not approved','reunited':'Reunited','closed':'Report closed'}.get(e.kind, e.kind) }}</b>
+        <div class="meta">{{ e.detail if e.kind != 'created' else '' }} {{ e.created_at|ago }}</div></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% if alerts %}
+  <div class="card" style="margin-top:16px"><h3>Alerts</h3>
+    {% for a in alerts %}<div style="padding:8px 0;{{ 'border-top:1px solid var(--line)' if not loop.first }}"><b style="font-size:14px">{{ a.subject }}</b><div class="meta">{{ a.created_at|ago }} · {{ 'emailed' if a.delivery=='email' else 'in-app' }}</div></div>{% endfor %}
+  </div>
+  {% endif %}
+  {% if item.status == 'open' %}
+  <form method="post" action="{{ url_for('close_report', token=item.token) }}" style="margin-top:16px">{{ csrf() }}
+    <button class="btn ghost sm">I found it myself, close this report</button></form>
+  {% endif %}
+</aside>
+</div>
+{% endblock %}

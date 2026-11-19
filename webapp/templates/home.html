@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="hero">
+  <h1>Lost something on campus? Describe it your way.</h1>
+  <p>Our matching engine reads every report turned in across WMU and understands that a "black JanSport backpack"
+     and a "dark laptop bag" might be the same thing. You get ranked matches in seconds, and an alert when a new one shows up.</p>
+  <a class="btn gold" href="{{ url_for('report_lost') }}">I lost something</a>
+  <a class="btn ghost" href="{{ url_for('report_found') }}">I found something</a>
+  <div class="ex">
+    <div class="meta" style="color:#d9c7b3">Owner wrote</div>
+    "Lost my black JanSport backpack near Waldo Library"
+    <div class="arrow">↓ same item, different words</div>
+    <div class="meta" style="color:#d9c7b3">Finder wrote</div>
+    "Found a dark laptop bag in Sangren, looks like jansport"
+  </div>
+</section>
+
+<div class="grid g4">
+  <div class="card"><div class="kpi">{{ s.reunited }}</div><div class="kpi-l">items reunited with owners</div></div>
+  <div class="card"><div class="kpi">{{ s.found_open }}</div><div class="kpi-l">found items waiting</div></div>
+  <div class="card"><div class="kpi">{{ s.median_days if s.median_days is not none else '–' }}{% if s.median_days is not none %}<span style="font-size:16px"> days</span>{% endif %}</div><div class="kpi-l">median time to reunite</div></div>
+  <div class="card"><div class="kpi">{{ s.alerts }}</div><div class="kpi-l">automatic match alerts sent</div></div>
+</div>
+
+<h2>How it works</h2>
+<div class="grid g3">
+  <div class="card"><h3>1. Tell us what you lost</h3><p class="meta">Free text plus a few optional details. You get a private link to track your report. No account needed.</p></div>
+  <div class="card"><h3>2. We rank every found item</h3><p class="meta">A search engine finds candidates, then a trained model scores them using item type, colour, brand, building and date. Each match shows its reasons.</p></div>
+  <div class="card"><h3>3. Claim it, pick it up</h3><p class="meta">Tap "This is mine", add a detail only you'd know, and staff verify before you collect it. New matches alert you automatically.</p></div>
+</div>
+
+<h2>Recently turned in</h2>
+<div class="card">
+{% for r in recent %}
+  <div style="padding:9px 0;{{ 'border-top:1px solid var(--line)' if not loop.first }}">
+    <a href="{{ url_for('item', item_id=r.id) }}">{{ r.description }}</a>
+    <div class="meta">Found {{ r.event_date }} · held at {{ r.dropoff }}</div>
+  </div>
+{% else %}<p class="meta">Nothing yet.</p>{% endfor %}
+</div>
+{% endblock %}

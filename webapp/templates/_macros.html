@@ -1,0 +1,9 @@
+{% macro ring(pct, strength) -%}
+<div class="ring" style="--p:{{ pct }};--c:{{ {'strong':'#18794e','possible':'#d18b00','weak':'#a8a29b'}[strength] }}"><span>{{ pct }}%</span></div>
+{%- endmacro %}
+
+{% macro reasons(rs) -%}
+<div class="reasons">{% for st, field, detail in rs %}<span class="rs {{ st }}">{{ '✓' if st=='ok' else ('≈' if st=='partial' else '✕') }} {{ field }}: <b>{{ detail }}</b></span>{% endfor %}</div>
+{%- endmacro %}
+
+{% macro csrf() -%}<input type="hidden" name="_csrf" value="{{ csrf_token() }}">{%- endmacro %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ring, reasons, csrf with context %}
+{% block body %}
+<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap">
+  <h1>Staff dashboard</h1><a href="{{ url_for('staff_logout') }}" class="meta" style="margin-left:auto">Log out</a>
+</div>
+<div class="grid g4" style="margin-top:12px">
+  <div class="card"><div class="kpi">{{ counts.claims }}</div><div class="kpi-l">claims to review</div></div>
+  <div class="card"><div class="kpi">{{ s.lost_open }}</div><div class="kpi-l">open lost reports</div></div>
+  <div class="card"><div class="kpi">{{ s.found_open }}</div><div class="kpi-l">items in storage</div></div>
+  <div class="card"><div class="kpi">{{ s.reunited }}</div><div class="kpi-l">reunited</div></div>
+</div>
+<div class="tabs">
+  <a href="?tab=claims" class="{{ 'on' if tab=='claims' }}">Claims{% if counts.claims %}<span class="count">{{ counts.claims }}</span>{% endif %}</a>
+  <a href="?tab=triage" class="{{ 'on' if tab=='triage' }}">Triage queue</a>
+  <a href="?tab=outbox" class="{{ 'on' if tab=='outbox' }}">Alerts outbox</a>
+  <a href="?tab=activity" class="{{ 'on' if tab=='activity' }}">Activity</a>
+</div>
+
+{% if tab == 'claims' %}
+  {% for c in claims %}
+  <div class="card" style="margin-bottom:14px">
+    <div class="grid g2">
+      <div><span class="tag lost">Lost #{{ c.lost_id }}</span> <span class="meta">lost {{ c.l_date }} · {{ c.l_contact }}</span>
+        <p style="margin:6px 0">{{ c.l_desc }}</p>
+        <div class="alert info" style="margin:8px 0 0"><b>Private detail from claimant:</b> {{ c.proof }}</div></div>
+      <div><span class="tag found">Found #{{ c.found_id }}</span> <span class="meta">found {{ c.f_date }} · {{ c.f_dropoff }}</span>
+        <p style="margin:6px 0">{{ c.f_desc }}</p>
+        {% if c.f_photo %}<img class="photo" src="{{ url_for('uploads', name=c.f_photo) }}" alt="">{% else %}<p class="meta">No photo. Check the item in storage.</p>{% endif %}</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap">
+      {% if c.confidence is not none %}<span class="meta">Model confidence {{ '%.0f'|format(c.confidence*100) }}%</span>{% endif %}
+      <form method="post" action="{{ url_for('decide_claim', claim_id=c.id, action='approve') }}" style="margin-left:auto">{{ csrf() }}<button class="btn ok sm">Approve &amp; notify owner</button></form>
+      <form method="post" action="{{ url_for('decide_claim', claim_id=c.id, action='reject') }}">{{ csrf() }}<button class="btn bad sm">Reject</button></form>
+    </div>
+  </div>
+  {% else %}<div class="card"><p class="meta mt0" style="margin:0">No claims waiting. 🎉</p></div>{% endfor %}
+
+{% elif tab == 'triage' %}
+  <p class="meta">Open lost reports sorted by the confidence of their best match. Work top-down: high-confidence pairs can often be reunited proactively.</p>
+  <div class="card" style="padding:4px 14px">
+  {% for t in triage %}
+    <div class="match">
+      {% if t.best %}{{ ring(t.best.pct, t.best.strength) }}{% else %}<div></div>{% endif %}
+      <div>
+        <span class="tag lost">Lost #{{ t.row.id }}</span> <span class="meta">{{ t.row.event_date }} · {{ t.row.contact }}</span>
+        <div><a href="{{ url_for('staff_lost', item_id=t.row.id) }}">{{ t.row.description }}</a></div>
+        {% if t.best %}
+        <div style="margin-top:8px"><span class="tag found">Best: found #{{ t.best.row.id }}</span> <span class="meta">{{ t.best.row.event_date }} · {{ t.best.row.dropoff }}</span></div>
+        <div>{{ t.best.row.description }}</div>
+        {{ reasons(t.best.reasons) }}
+        {% else %}<div class="meta">No candidates yet.</div>{% endif %}
+      </div>
+      <div class="act">{% if t.best %}
+        <form method="post" action="{{ url_for('staff_match') }}">{{ csrf() }}
+          <input type="hidden" name="lost_id" value="{{ t.row.id }}"><input type="hidden" name="found_id" value="{{ t.best.row.id }}">
+          <button class="btn sm ok">Reunite</button></form>{% endif %}</div>
+    </div>
+  {% endfor %}
+  </div>
+
+{% elif tab == 'outbox' %}
+  <p class="meta">Every alert the system has sent. Without SMTP configured, alerts are delivered in-app on the owner's tracking page and logged here.</p>
+  <div class="card" style="padding:6px 14px"><table>
+    <tr><th>When</th><th>To</th><th>Subject</th><th>Match</th><th>Delivery</th></tr>
+    {% for n in outbox %}<tr><td class="nowrap">{{ n.created_at[:16].replace('T',' ') }}</td><td>{{ n.recipient }}</td>
+      <td>{{ n.subject }}<div class="meta">for lost #{{ n.lost_id }}: {{ n.l_desc[:70] }}…</div></td>
+      <td>{{ '%.0f'|format(n.confidence*100) ~ '%' if n.confidence is not none else '' }}</td><td>{{ n.delivery }}</td></tr>
+    {% else %}<tr><td colspan="5" class="meta">No alerts yet. Log a found item to trigger one.</td></tr>{% endfor %}
+  </table></div>
+
+{% else %}
+  <div class="card" style="padding:6px 14px"><table>
+    <tr><th>When</th><th>Event</th><th>Item</th></tr>
+    {% for e in events %}<tr><td class="nowrap">{{ e.created_at[:16].replace('T',' ') }}</td><td><b>{{ e.kind }}</b> {{ e.detail }}</td>
+      <td>{% if e.ikind %}<span class="tag {{ e.ikind }}">{{ e.ikind }} #{{ e.item_id }}</span> {{ (e.idesc or '')[:80] }}{% endif %}</td></tr>{% endfor %}
+  </table></div>
+{% endif %}
+{% endblock %}

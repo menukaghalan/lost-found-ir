@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Insights</h1>
+<p class="sub">How the service is doing, and how well the matching engine performs in offline evaluation.</p>
+<div class="grid g4">
+  <div class="card"><div class="kpi">{{ s.reunited }}</div><div class="kpi-l">items reunited</div></div>
+  <div class="card"><div class="kpi">{{ s.rate }}%</div><div class="kpi-l">of lost reports resolved</div></div>
+  <div class="card"><div class="kpi">{{ s.median_days if s.median_days is not none else '–' }}</div><div class="kpi-l">median days to reunite</div></div>
+  <div class="card"><div class="kpi">{{ s.lost_open }}</div><div class="kpi-l">open lost reports</div></div>
+</div>
+
+{% if summary %}
+<h2>Matching engine performance</h2>
+<div class="card">
+  <p class="meta mt0">Evaluated on {{ summary.n_queries }} labelled lost reports against {{ summary.n_docs }} found items. Learning-to-rank numbers are 5-fold cross-validated. Success@5 means the owner's item is in the top 5.</p>
+  <table>
+    <tr><th>System</th><th class="right">Success@5</th><th class="right">MRR</th><th class="right">NDCG@5</th><th class="right">P@5</th></tr>
+    {% for h in summary.headline %}
+    <tr{% if loop.last %} style="font-weight:650"{% endif %}><td>{{ h.system }}</td><td class="right">{{ '%.0f'|format(h['Success@5']*100) }}%</td>
+      <td class="right">{{ '%.3f'|format(h.MRR) }}</td><td class="right">{{ '%.3f'|format(h['NDCG@5']) }}</td><td class="right">{{ '%.3f'|format(h['P@5']) }}</td></tr>
+    {% endfor %}
+  </table>
+  {% set ho = summary.heldout[-1] %}
+  <p class="meta" style="margin-bottom:0">On a separate held-out collection the model never trained on: Success@5 <b>{{ '%.0f'|format(ho['Success@5']*100) }}%</b>, MRR <b>{{ '%.3f'|format(ho.MRR) }}</b>.</p>
+</div>
+{% endif %}
+
+<h2>The pipeline</h2>
+<div class="pipe">
+  <div class="st"><b>Analyse</b><div class="meta">Attribute-aware tokenizer: synonyms, colours, brands, buildings, dates, typo fixing. Stopwords, Porter stemming.</div></div>
+  <div class="ar">→</div>
+  <div class="st"><b>Retrieve</b><div class="meta">BM25 over the attribute index (top 50) ∪ character 3-gram index (top 20). About 95% of true matches survive this step.</div></div>
+  <div class="ar">→</div>
+  <div class="st"><b>Re-rank</b><div class="meta">LightGBM over {{ card.features|length if card else 25 }} features: lexical scores, exact, similar and conflicting attributes, building adjacency, date gap.</div></div>
+  <div class="ar">→</div>
+  <div class="st"><b>Act</b><div class="meta">Confidence %, reasons, auto-alerts above {{ '%.0f'|format(threshold*100) }}%, staff-verified claims.</div></div>
+</div>
+
+<div class="grid g2" style="margin-top:24px">
+  <div class="card bars"><h3>Waiting items by type</h3>
+    {% for t, n in by_type %}<div class="b"><span>{{ CATEGORIES.get(t, t) }}</span><span class="t"><i style="width:{{ 100*n/type_max }}%"></i></span><span class="right">{{ n }}</span></div>{% endfor %}</div>
+  <div class="card bars"><h3>Waiting items by building</h3>
+    {% for b, n in by_loc %}<div class="b"><span>{{ BUILDINGS.get(b, b) }}</span><span class="t"><i style="width:{{ 100*n/loc_max }}%"></i></span><span class="right">{{ n }}</span></div>{% endfor %}</div>
+</div>
+{% endblock %}
