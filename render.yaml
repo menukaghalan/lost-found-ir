@@ -1,0 +1,16 @@
+# One-click deploy on Render: New > Blueprint > pick this repo.
+services:
+  - type: web
+    name: bronco-lost-found
+    runtime: docker
+    plan: starter            # a persistent disk needs a paid instance; use "free" for a throwaway demo (data resets)
+    healthCheckPath: /api/health
+    envVars:
+      - key: STAFF_PIN
+        generateValue: true  # shown in the Render dashboard
+      - key: SECRET_KEY
+        generateValue: true
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1
