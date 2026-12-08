@@ -188,8 +188,9 @@ DESKS = ["Bernhard Center info desk", "Waldo circulation desk", "Floyd Hall main
 
 
 def fmt_date(d, rng):
-    styles = [d.strftime("%m/%d"), d.strftime("%b %-d"), d.strftime("%B %-d"),
-              d.strftime("%-m/%-d/%Y"), d.strftime("%A %b %-d")]
+    # no "%-d": that flag is glibc-only and raises ValueError on Windows
+    styles = [d.strftime("%m/%d"), f"{d:%b} {d.day}", f"{d:%B} {d.day}",
+              f"{d.month}/{d.day}/{d.year}", f"{d:%A %b} {d.day}"]
     return rng.choice(styles)
 
 
@@ -323,20 +324,20 @@ def generate(out_dir=os.path.join(os.path.dirname(os.path.dirname(os.path.abspat
     # TREC-format export so the same collection can be loaded into Terrier / PyTerrier
     trec = os.path.join(out_dir, "trec")
     os.makedirs(trec, exist_ok=True)
-    with open(os.path.join(trec, "docs.trec"), "w") as fh:
+    with open(os.path.join(trec, "docs.trec"), "w", newline="\n") as fh:
         for f in found:
             fh.write(f"<DOC>\n<DOCNO>{f['docno']}</DOCNO>\n<DATE>{f['date']}</DATE>\n<TEXT>\n{f['text']}\n</TEXT>\n</DOC>\n")
-    with open(os.path.join(trec, "topics.trec"), "w") as fh:
+    with open(os.path.join(trec, "topics.trec"), "w", newline="\n") as fh:
         for q in lost:
             fh.write(f"<top>\n<num>{q['qid']}</num>\n<title>{q['text']}</title>\n</top>\n")
-    with open(os.path.join(trec, "qrels.txt"), "w") as fh:
+    with open(os.path.join(trec, "qrels.txt"), "w", newline="\n") as fh:
         for r in qrels:
             fh.write(f"{r['qid']} 0 {r['docno']} {r['grade']}\n")
 
     stats = dict(found_items=len(found), lost_reports=len(lost), qrels=len(qrels),
                  true_matches=sum(r["grade"] == 2 for r in qrels),
                  plausible=sum(r["grade"] == 1 for r in qrels))
-    with open(os.path.join(out_dir, "stats.json"), "w") as fh:
+    with open(os.path.join(out_dir, "stats.json"), "w", newline="\n") as fh:
         json.dump(stats, fh, indent=2)
     return stats
 

@@ -127,8 +127,29 @@
       "MAP": 0.6315
     }
   ],
+  "rule_baseline": {
+    "system": "Hand rule: fewest attribute conflicts, then closest date (no training)",
+    "P@5": 0.337,
+    "R@5": 0.5487,
+    "F1@5": 0.3924,
+    "Success@1": 0.72,
+    "Success@5": 0.9425,
+    "MRR": 0.8175,
+    "NDCG@5": 0.7247,
+    "MAP": 0.5336
+  },
+  "date_token_ablation": {
+    "P@5": 0.1545,
+    "R@5": 0.2693,
+    "F1@5": 0.1838,
+    "Success@1": 0.285,
+    "Success@5": 0.57,
+    "MRR": 0.4152,
+    "NDCG@5": 0.3437,
+    "MAP": 0.237
+  },
   "pool_recall": 0.9525,
   "n_queries": 400,
   "n_docs": 2000,
-  "runtime_s": 65.4
+  "runtime_s": 82.9
 }

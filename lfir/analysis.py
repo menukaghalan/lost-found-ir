@@ -167,8 +167,9 @@ class StandardTokenizer:
 class AttributeAwareTokenizer:
     name = "attribute"
 
-    def __init__(self, spell_correct=True):
+    def __init__(self, spell_correct=True, emit_dates=True):
         self.spell_correct = spell_correct
+        self.emit_dates = emit_dates
         self._cache = {}
 
     def _correct(self, w):
@@ -201,7 +202,8 @@ class AttributeAwareTokenizer:
                 i += 1
         # drop pure numbers left over (room numbers etc. are kept if alphanumeric)
         out = [w for w in out if not w.isdigit()]
-        out.extend(f"DATE_{d:%Y%m%d}" for d in dates)
+        if self.emit_dates:
+            out.extend(f"DATE_{d:%Y%m%d}" for d in dates)
         return out
 
     def dates(self, text):
@@ -246,7 +248,17 @@ class CharNgramTokenizer:
         return out
 
 
-TOKENIZERS = {"standard": StandardTokenizer, "char3": CharNgramTokenizer, "attribute": AttributeAwareTokenizer}
+class AttributeNoDateTokenizer(AttributeAwareTokenizer):
+    """Ablation only: identical to the attribute-aware tokenizer (date expressions are still stripped from the
+    text) but emits no DATE_yyyymmdd token.  Separates the vocabulary gain from the date-normalisation gain."""
+    name = "attribute_nodate"
+
+    def __init__(self):
+        super().__init__(emit_dates=False)
+
+
+TOKENIZERS = {"standard": StandardTokenizer, "char3": CharNgramTokenizer, "attribute": AttributeAwareTokenizer,
+              "attribute_nodate": AttributeNoDateTokenizer}
 
 _ATTR = AttributeAwareTokenizer()
 

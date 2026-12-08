@@ -3,10 +3,12 @@ All experiments for the report.  Run from the repo root:  python scripts/run_exp
 
  E1  factorial: 3 tokenizers x stemming x stopwords x 3 ranking models (36 configs)
  E2  main effects + paired randomization tests
+ E2b how much of the tokenizer gain is the DATE token (attribute tokenizer with DATE tokens withheld)
  E3  BM25 k1/b sensitivity
  E4  query expansion (RM3) and attribute field boosting
  E5  temporal re-ranking
  E6  learning-to-rank: 5-fold cross-validation (grouped by query), 3 learners, feature-group ablation
+     + a two-line hand rule over the same candidates (no training) as a sanity baseline for the LTR numbers
  E7  generalisation: everything re-evaluated on a HELD-OUT collection generated with a different seed
      (the LTR model is trained on the main collection only)
 Writes results/*.csv (results_quick/ and figures_quick/ with --quick), results/summary.json, results/examples.md, figures/*.png, models/ranker.txt
@@ -144,6 +146,20 @@ for other in MODELS:
         compare(f"model vs {MODEL_NAME[other]}", perq[bkey], perq[(tok, stem, stop, other)], label(*bkey),
                 label(tok, stem, stop, other))
 
+# =========================================================== E2b date-token ablation
+# Lost reports and found items both mention a date, and the attribute tokenizer turns it into one DATE_yyyymmdd
+# token, so part of its gain is exact same-day matching rather than vocabulary.  Withhold the token to split the two.
+print("E2b date-token ablation ...", flush=True)
+nd_pq, nd_m = run_text("attribute_nodate", stem, stop, model)
+std_key, attr_key = ("standard", stem, stop, model), ("attribute", stem, stop, model)
+tail = label("standard", stem, stop, model).split("|", 1)[1]
+write_csv("e2b_date_token_ablation", [
+    dict(system=f"Standard tokenizer ({tail})", **r4(mean(list(perq[std_key].values())))),
+    dict(system="Attribute-aware, DATE tokens withheld (vocabulary only)", **r4(nd_m)),
+    dict(system="Attribute-aware, full (vocabulary + DATE token)", **r4(mean(list(perq[attr_key].values()))))])
+compare("vocabulary only (no DATE token) vs standard", nd_pq, perq[std_key], "Attr no DATE", label(*std_key))
+compare("DATE token", perq[attr_key], nd_pq, label(*attr_key), "Attr no DATE")
+
 # =========================================================== E3 BM25 sweep
 print("E3 bm25 sweep ...", flush=True)
 k1s, bs = [0.5, 0.9, 1.2, 1.6, 2.0], [0.0, 0.25, 0.5, 0.75, 1.0]
@@ -243,6 +259,20 @@ for g, fs in GROUPS.items():
     abl.append(dict(features=f"without {g}", **r4(m)))
 write_csv("e6_ltr_ablation", abl)
 
+# Sanity baseline: a two-line hand rule over the SAME candidate pool, no training and no lexical score:
+# fewest attribute conflicts first, then the smallest date gap.  If this is close to LTR, the model has mostly
+# learned the generator's own rules (true matches are always found 0-5 days after the loss).
+i_conf, i_dec, i_imp = (FEATURES.index(f) for f in ("n_conflicts", "date_decay", "date_impossible"))
+rule_runs = {}
+for q in qids:
+    pool, X, _ = FEAT[q]
+    order = sorted(range(len(pool)), key=lambda j: (X[j, i_conf], -X[j, i_dec]))
+    rule_runs[q] = [pool[j] for j in order if not X[j, i_imp]]
+perq[("rule",)], rule_m = evaluate_runs(rule_runs, qrels)
+rule_rows = [dict(system="Hand rule: fewest attribute conflicts, then closest date (no training)", **r4(rule_m)),
+             dict(system="LightGBM binary classifier (5-fold CV)", **r4(mean(list(perq[("ltr", "binary")].values()))))]
+write_csv("e6_rule_baseline", rule_rows)
+
 # final model on ALL main-collection queries (for the app + held-out test)
 X_all = np.vstack([FEAT[q][1] for q in qids])
 y_all = np.concatenate([FEAT[q][2] for q in qids])
@@ -256,6 +286,7 @@ write_csv("e6_feature_importance", [dict(feature=f, gain=round(float(g), 1)) for
 # =========================================================== headline + significance vs LTR
 compare("LTR vs BM25+date", perq[("ltr", "binary")], perq[("x", variants[-1][0])], "LTR (binary)", "BM25+date")
 compare("LTR vs baseline", perq[("ltr", "binary")], perq[base_key], "LTR (binary)", label(*base_key))
+compare("LTR vs hand rule", perq[("ltr", "binary")], perq[("rule",)], "LTR (binary)", "Hand rule")
 write_csv("e2_significance", sig)
 
 headline = [
@@ -405,6 +436,7 @@ ax.legend(frameon=False, fontsize=8); ax.set_title("How many items must be check
 fig.tight_layout(); fig.savefig(f"{FIG}/fig7_success_at_k.png", dpi=170); plt.close()
 
 summary = dict(headline=headline, heldout=held, best_text_config=best["config"], ltr=ltr_rows,
+               rule_baseline=rule_rows[0], date_token_ablation=r4(nd_m),
                pool_recall=float(np.mean([any(g == 2 for g in FEAT[q][2]) for q in qids])),
                n_queries=len(qids), n_docs=len(docs), runtime_s=round(time.time() - T0, 1))
 json.dump(summary, open(f"{RES}/summary.json", "w"), indent=2)

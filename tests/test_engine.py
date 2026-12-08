@@ -92,3 +92,26 @@ def test_matcher_fallback_and_explanations():
     assert 0 <= res[0]["confidence"] <= 1
     fields = {f for _, f, _ in res[0]["explanation"]}
     assert {"Item type", "Brand", "Date"} <= fields
+
+
+def test_nodate_tokenizer_only_withholds_date_tokens():
+    from lfir.analysis import TOKENIZERS
+    text = "Lost my black backpack at Waldo on 10/03"
+    full = TOKENIZERS["attribute"]().tokenize(text)
+    nodate = TOKENIZERS["attribute_nodate"]().tokenize(text)
+    assert "DATE_20261003" in full
+    assert nodate == [t for t in full if not t.startswith("DATE_")]
+
+
+def test_data_generator_is_portable_and_reproduces_committed_collection(tmp_path):
+    """The generator must run on Windows too (no glibc-only strftime flags) and seed 42 must give the committed data."""
+    import csv, os, sys
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    sys.path.insert(0, os.path.join(root, "scripts"))
+    import data_gen
+    stats = data_gen.generate(str(tmp_path), seed=42)
+    assert stats["lost_reports"] == 400 and stats["found_items"] == 2000
+    for name in ("lost_reports.csv", "found_items.csv", "qrels.csv"):
+        new = list(csv.reader(open(tmp_path / name, newline="")))
+        old = list(csv.reader(open(os.path.join(root, "data", name), newline="")))
+        assert new == old, name

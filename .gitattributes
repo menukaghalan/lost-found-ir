@@ -1,0 +1,3 @@
+* text=auto
+# LightGBM aborts on a model file with CRLF line endings (Windows checkouts with core.autocrlf=true)
+models/ranker.txt text eol=lf

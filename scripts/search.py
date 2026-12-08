@@ -11,6 +11,9 @@ sys.path.insert(0, ROOT)
 from lfir.analysis import extract_dates  # noqa: E402
 from lfir.ranker import Matcher           # noqa: E402
 
+if hasattr(sys.stdout, "reconfigure"):          # Windows consoles default to cp1252 and cannot print the marks
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 docs = [dict(docno=d["docno"], text=d["text"], date=d["date"])
         for d in csv.DictReader(open(os.path.join(ROOT, "data", "found_items.csv")))]
 m = Matcher(docs, os.path.join(ROOT, "models", "ranker.txt"))

@@ -142,17 +142,20 @@ generator vocabulary (`knapsack`, `billfold`, `TNF`, `blk`, `parka`, `spectacles
 
 ## 6. Experiments and results
 
-`python scripts/run_experiments.py` runs everything (~1 minute) and writes `results/` (CSVs) and `figures/` (PNGs).
+`python scripts/run_experiments.py` runs everything (1–7 minutes depending on the machine) and writes `results/` (CSVs) and `figures/` (PNGs).
 
 | # | Experiment | Finding |
 |---|---|---|
 | E1 | 3 tokenizers × stemming × stopwords × TF / TF-IDF / BM25 = **36 configs** | Attribute-aware + stemming + stopwords + BM25 is best |
 | E2 | Main effects + paired randomization tests | Tokenizer matters most (+0.10 NDCG@5, p < 0.001). BM25 > TF-IDF (p < 0.001). Stopword removal helps (p = 0.003). **Stemming doesn't matter** (p = 0.24): reports are short and noun-heavy |
+| E2b | **Date-token ablation:** attribute tokenizer with its `DATE_yyyymmdd` token withheld | About half of the tokenizer gain is date normalisation, not vocabulary: standard 0.295 → vocabulary only 0.344 → with DATE token 0.398 NDCG@5 (each step p < 0.001) |
 | E3 | BM25 k1 / b sweep | Flat: robust to tuning |
 | E4 | RM3 query expansion, TYPE field boosting | **Both hurt** (RM3 −0.05 NDCG@5, p < 0.001): feedback documents are mostly *other people's* similar items |
 | E5 | Date filter + recency prior | +0.14 NDCG@5: the single biggest hand-built gain |
 | E6 | Learning-to-rank: logistic regression, LambdaMART, LightGBM binary; feature-group ablation | LTR +0.27 NDCG@5 over the best hand-tuned system. Date and attribute-conflict features matter most; char n-gram features add nothing on top |
-| E7 | Re-evaluate on a **held-out collection** generated with a different seed | LTR keeps its gains (94% Success@5), so it isn't memorising the training set |
+| E6b | **Hand-rule baseline:** same candidates, no training: fewest attribute conflicts, then closest date | 94% Success@5, MRR 0.818, NDCG@5 0.725. LTR is not significantly better on Success@5 (95%, p = 0.12); its real gain is ordering inside the top 5 (MRR +0.07, NDCG@5 +0.09, p < 0.001). Most of the jump from 78% to 95% is the generator's own date and attribute rules, which any re-ranker can read off |
+| E7 | Re-evaluate on a **held-out collection** generated with a different seed | LTR keeps its gains (94% Success@5), so it isn't memorising the training set (but see Limitations: same generator) |
+| E8 | **Terrier cross-check** (`scripts/pyterrier_check.py`, optional): the 12 standard-tokenizer configs run through Terrier 5.11 via PyTerrier | TF matches exactly (NDCG@5 0.1622 both); all 12 configs are within 0.03 NDCG@5 of our engine. Stemming and stopword conclusions agree. Terrier's TF_IDF (Robertson tf × idf) ties its BM25, so "BM25 > TF-IDF" holds for our cosine TF-IDF only |
 
 **Metrics:** P@5, R@5, F1@5 and MAP (relevant = true match or plausible candidate); Success@k and MRR (true match
 only); NDCG@5 (graded: 2 = true match, 1 = plausible). Significance uses paired randomization tests over queries.
@@ -182,8 +185,12 @@ with dates shifted to end today. To start empty, set `LF_SEED=0`. To reset, dele
 ```bash
 python scripts/search.py "lost my black jansport backpack at waldo library on 10/03"   # CLI demo
 python scripts/run_experiments.py      # all experiments + retrains models/ranker.txt
-pytest -q                              # 22 unit + end-to-end tests
+pytest -q                              # 24 unit + end-to-end tests
+pip install python-terrier && python scripts/pyterrier_check.py   # optional E8, needs Java 11+
 ```
+
+> **Windows:** `.gitattributes` keeps `models/ranker.txt` with LF line endings; LightGBM aborts on a CRLF model
+> file. If the app crashes at start-up on an old checkout, run `git rm --cached models/ranker.txt && git reset --hard`.
 
 ---
 
@@ -279,7 +286,7 @@ lfir/                 the IR library
   campus.py           buildings, adjacency, colour similarity
   ranker.py           candidate generation + LightGBM re-ranker + explanations
   metrics.py          P@k, R@k, F1, Success@k, MRR, DCG/NDCG, MAP, randomization test
-scripts/              data_gen.py, run_experiments.py, search.py
+scripts/              data_gen.py, run_experiments.py, search.py, pyterrier_check.py (optional Terrier cross-check)
 webapp/               Flask app + templates
 models/               ranker.txt (trained model) + model_card.json
 data/                 generated collection (+ data/heldout, + TREC-format export for Terrier/PyTerrier)
@@ -293,6 +300,10 @@ Dockerfile, render.yaml, Makefile, .github/workflows/ci.yml
 
 - **The data is synthetic.** The held-out collection uses a different seed but the **same generator**, so the LTR
   numbers show it generalises across samples, not to real-world writing. Expect smaller gains on real reports.
+- **The labels and the lexicon come from the same place as the data.** Relevance grades are the generator's hidden
+  fields, not human judgements, and the tokenizer lexicon covers about 90% of the phrases the generator can emit.
+  True matches are always found 0–5 days after the loss, so a two-line date + conflict rule already reaches 94%
+  Success@5 (E6b). Treat the LTR numbers as an upper bound.
 - **The way to fix that is built in:** every staff "Approve" is a real relevance judgement. Export those pairs, add
   them to the training data and re-run `scripts/run_experiments.py`.
 - Staff auth is a shared PIN. A real deployment should use university SSO. SQLite + one worker is fine for one campus.
