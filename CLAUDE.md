@@ -13,6 +13,8 @@ Context for Claude working in this repo. Read it fully before changing anything.
 
 Details and results: `README.md`. Branches: `br2` (demo-ready app), `br2-fixes` (fixes on top, PR into `br2`),
 `gh-pages` (static site: slides at `/`, browser demo at `/demo/`). `main` still holds only the scaffold.
+The site is served publicly from a separate repo, `Raresanju/bronco-lost-found` (`main`), at
+https://raresanju.github.io/bronco-lost-found/ — it holds only the site, never the source repo's history.
 
 **Data** (`scripts/data_gen.py`, seed 42; held-out copy in `data/heldout/`, seed 7). 2,000 found items (400 true
 matches + 1,600 distractors), 400 lost reports with exactly one true match each, graded qrels: 2 = true match,

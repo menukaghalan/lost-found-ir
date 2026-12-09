@@ -21,7 +21,7 @@ model, and wraps it in a working web app with private tracking links, claims, au
 
 *Success@5: the owner's item is among the top 5 results. 400 labelled lost reports, 2,000 found items.*
 
-**Try it in your browser:** [live matching demo](https://menukaghalan.github.io/lost-found-ir/demo/) · [presentation slides](https://menukaghalan.github.io/lost-found-ir/) (GitHub Pages,
+**Try it in your browser:** [live matching demo](https://raresanju.github.io/bronco-lost-found/demo/) · [presentation slides](https://raresanju.github.io/bronco-lost-found/) (GitHub Pages,
 no server: the matcher runs in the page, see [section 9](#github-pages-demo-static)).
 
 > **Changed on 2026-12-09:** the numbers above are from the corrected collection. Earlier versions put the desk an
@@ -283,8 +283,8 @@ GitHub Pages only serves static files, so it can't run the Flask app. It hosts t
 
 | URL | What |
 |---|---|
-| [https://menukaghalan.github.io/lost-found-ir/](https://menukaghalan.github.io/lost-found-ir/) | the presentation slides (reveal.js) |
-| [https://menukaghalan.github.io/lost-found-ir/demo/](https://menukaghalan.github.io/lost-found-ir/demo/) | **live matching demo**: type a lost (or found) item and get the ranked matches, confidence and reasons |
+| [https://raresanju.github.io/bronco-lost-found/](https://raresanju.github.io/bronco-lost-found/) | the presentation slides (reveal.js) |
+| [https://raresanju.github.io/bronco-lost-found/demo/](https://raresanju.github.io/bronco-lost-found/demo/) | **live matching demo**: type a lost (or found) item and get the ranked matches, confidence and reasons |
 
 The demo runs the real `lfir` code in the browser with [Pyodide](https://pyodide.org) (Python compiled to
 WebAssembly): the same tokenizer, BM25 indexes and trained `models/ranker.txt`, evaluated by `lfir/lgbm_lite.py`
@@ -293,6 +293,10 @@ because LightGBM has no Pyodide build. Rankings and confidences are identical to
 "Random labelled report" highlight the true match. It loads in about 5 seconds, then matches in about 0.1 s, and
 nothing typed leaves the browser. Claims, alerts, photos and the staff dashboard need the server (Render/Docker above).
 
+**Where it is hosted.** This repository is private, so the site is served from a separate **public** repository,
+[Raresanju/bronco-lost-found](https://github.com/Raresanju/bronco-lost-found) (Pages from its `main` branch). It
+holds only the site: the slides and `demo/`. This repository's `gh-pages` branch carries the same files.
+
 **Rebuild and publish** after changing `lfir/`, the data, the model or `pages/demo/`:
 
 ```bash
@@ -300,12 +304,15 @@ python scripts/build_pages.py _site/demo                     # index.html + app.
 git worktree add ../lf-pages gh-pages
 rm -rf ../lf-pages/demo && cp -r _site/demo ../lf-pages/demo
 cd ../lf-pages && git add demo && git commit -m "Update demo" && git push origin gh-pages
+git push https://github.com/Raresanju/bronco-lost-found.git gh-pages:main   # the public copy that Pages serves
 cd - && git worktree remove ../lf-pages
 ```
 
-**Switching Pages on** (once, by a repo admin): *Settings → Pages → Build and deployment → Deploy from a branch →
-`gh-pages` / `(root)`*. GitHub serves Pages from a **private** repository only on a paid plan (Pro, Team or
-Enterprise); on the free plan the repository has to be public. The site itself is always public.
+The public repo's `main` has one extra commit (live links in its README), so pull it into `gh-pages` first, or
+commit the same change on `demo/` there directly.
+
+To serve it from this repository instead, a repo admin would enable *Settings → Pages → Deploy from a branch →
+`gh-pages` / `(root)`*; GitHub serves Pages from a private repository only on a paid plan (Pro, Team or Enterprise).
 
 ## 10. API
 
