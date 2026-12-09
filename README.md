@@ -288,7 +288,9 @@ GitHub Pages only serves static files, so it can't run the Flask app. It hosts t
 
 The demo runs the real `lfir` code in the browser with [Pyodide](https://pyodide.org) (Python compiled to
 WebAssembly): the same tokenizer, BM25 indexes and trained `models/ranker.txt`, evaluated by `lfir/lgbm_lite.py`
-because LightGBM has no Pyodide build. Rankings and confidences are identical to the Python app. It searches the
+because LightGBM has no Pyodide build. Rankings and confidences are identical to the Python app. The site carries
+its own pinned copy of Pyodide (`demo/pyodide/`, ~17 MB with the numpy, nltk and regex wheels), so it doesn't depend
+on a third-party CDN that ad blockers or campus networks may block; jsDelivr is only a fallback. It searches the
 **held-out collection**, since the shipped model was trained on every main-collection report; example buttons and
 "Random labelled report" highlight the true match. It loads in about 5 seconds, then matches in about 0.1 s, and
 nothing typed leaves the browser. Claims, alerts, photos and the staff dashboard need the server (Render/Docker above).
@@ -300,16 +302,12 @@ holds only the site: the slides and `demo/`. This repository's `gh-pages` branch
 **Rebuild and publish** after changing `lfir/`, the data, the model or `pages/demo/`:
 
 ```bash
-python scripts/build_pages.py _site/demo                     # index.html + app.zip (~280 KB)
-git worktree add ../lf-pages gh-pages
-rm -rf ../lf-pages/demo && cp -r _site/demo ../lf-pages/demo
-cd ../lf-pages && git add demo && git commit -m "Update demo" && git push origin gh-pages
-git push https://github.com/Raresanju/bronco-lost-found.git gh-pages:main   # the public copy that Pages serves
-cd - && git worktree remove ../lf-pages
+python scripts/build_pages.py _site/demo        # index.html, app.zip, pyodide/ (downloads Pyodide once, checks hashes)
+git clone https://github.com/Raresanju/bronco-lost-found.git ../lf-site
+rm -rf ../lf-site/demo && cp -r _site/demo ../lf-site/demo
+cd ../lf-site && git add -A demo && git commit -m "Update demo" && git push origin main
+git push https://github.com/menukaghalan/lost-found-ir.git main:gh-pages   # keep this repo's gh-pages identical
 ```
-
-The public repo's `main` has one extra commit (live links in its README), so pull it into `gh-pages` first, or
-commit the same change on `demo/` there directly.
 
 To serve it from this repository instead, a repo admin would enable *Settings → Pages → Deploy from a branch →
 `gh-pages` / `(root)`*; GitHub serves Pages from a private repository only on a paid plan (Pro, Team or Enterprise).
