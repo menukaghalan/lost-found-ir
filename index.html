@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bronco Lost & Found — CS 6821 Final Presentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section id="cover" class="dark" data-transition="fade">
+<div class="s" style="justify-content:center; gap:0">
+<div style="display:flex; align-items:center; gap:96px">
+  <div style="flex:1; display:flex; flex-direction:column; gap:28px">
+    <p class="eyebrow rise" style="--i:0">CS 6821 · Information Retrieval · Western Michigan University</p>
+    <h1 class="rise" style="--i:1; font-size:132px">Bronco<br>Lost &amp; Found</h1>
+    <p class="lead rise" style="--i:2; color:#D9CBB8; max-width:1000px">Finding the owner's item when the owner and the finder describe it in different words</p>
+    <div class="rise" style="--i:3; display:flex; gap:40px; margin-top:28px; align-items:center">
+      <p style="font-size:28px; color:#E9B427; font-weight:700">Kesava Swamy Mohana</p>
+      <p style="font-size:28px; color:#E9B427; font-weight:700">Menuka Ghalan</p>
+      <p style="font-size:28px; color:#E9B427; font-weight:700">Riya Jain</p>
+    </div>
+  </div>
+  <div class="rise" style="--i:2; width:360px; height:360px; border-radius:50%; background:#FAF6EF; display:flex; align-items:center; justify-content:center">
+    <img src="img/wmu-seal.png" alt="Western Michigan University seal" style="width:300px; height:300px; object-fit:contain">
+  </div>
+</div>
+<p class="foot" style="color:#8C7B66">Final project · December 2026</p>
+<aside class="notes">Good afternoon. We are Kesava, Menuka and Riya, and this is Bronco Lost and Found: an information retrieval system for a campus lost-and-found desk. In the next ten minutes we will show the problem, the system we built from scratch, the eight experiments we ran, and a live demo.</aside>
+
+</div>
+</section>
+<section id="problem" data-transition="fade">
+<div class="s" style="gap:48px">
+<div class="head">
+  <p class="eyebrow">The problem</p>
+  <h2>Same item, two vocabularies</h2>
+</div>
+<div style="display:flex; gap:40px; align-items:stretch">
+  <div class="card rise" style="--i:0; flex:1; gap:16px; padding:40px 48px">
+    <p class="label">Owner</p>
+    <p style="font-family:'DM Serif Display', Georgia, serif; font-size:48px; line-height:1.2; color:#2A170B">“Black JanSport backpack lost at Waldo Library”</p>
+  </div>
+  <div style="width:120px; display:flex; align-items:center; justify-content:center">
+    <x-shape kind="arrow-right" style="width:96px; height:48px; background:#E9B427"></x-shape>
+  </div>
+  <div class="card rise" style="--i:1; flex:1; gap:16px; padding:40px 48px">
+    <p class="label">Finder</p>
+    <p style="font-family:'DM Serif Display', Georgia, serif; font-size:48px; line-height:1.2; color:#2A170B">“Dark laptop bag near Sangren Hall”</p>
+  </div>
+</div>
+<div class="fragment" data-fragment-index="1" style="display:flex; align-items:center; gap:40px">
+  <p class="big" style="font-size:160px">0</p>
+  <p class="lead">words in common. Keyword search scores this match <b>zero</b>.</p>
+</div>
+<div class="fragment" data-fragment-index="2" style="display:flex; gap:24px; align-items:center">
+  <p class="step" style="width:260px"><b>But the structure agrees:</b></p>
+  <p class="tok attr hit" style="font-size:28px">TYPE_bag = TYPE_bag</p>
+  <p class="tok attr hit" style="font-size:28px">black ≈ dark</p>
+  <p class="tok attr hit" style="font-size:28px">Waldo next to Sangren</p>
+</div>
+<p class="foot">Bronco Lost &amp; Found  ·  2</p>
+<aside class="notes">Owner: black JanSport backpack, Waldo Library. Finder: dark laptop bag, Sangren Hall. Same bag. Click: zero words in common, so a keyword engine scores it zero. Click: but the structure agrees. Both are bags, black and dark are the same colour family, and Waldo is next to Sangren. That is the whole idea.</aside>
+
+</div>
+</section>
+<section id="product" class="alt" data-transition="fade">
+<div class="s">
+<div class="head">
+  <p class="eyebrow">What we built</p>
+  <h2>A working service, not just a ranker</h2>
+</div>
+<div style="display:flex; gap:48px; flex:1; align-items:center">
+  <div class="frame rise" style="--i:0; width:780px; padding:16px">
+    <img src="img/matches.png" alt="Owner view: a lost report for a black JanSport backpack with its best matches ranked, the top one a dark laptop bag at 94% confidence with reasons for type, colour, brand, place and date" style="height:560px; border-radius:12px">
+  </div>
+  <div style="flex:1; display:flex; flex-direction:column; gap:40px">
+    <div class="row rise" style="--i:1"><div class="dot"></div><p class="step"><b>Owner</b> reports, gets ranked matches</p></div>
+    <div class="row rise" style="--i:2"><div class="dot"></div><p class="step"><b>Finder</b> logs an item, owners get alerted</p></div>
+    <div class="row rise" style="--i:3"><div class="dot"></div><p class="step"><b>Staff</b> verify a private detail, approve</p></div>
+    <hr style="border-top:1px solid #D9CDBA; margin:8px 0">
+    <p class="small rise" style="--i:4">Flask · SQLite · our own <b>lfir</b> engine · 24 tests in CI · live on Render</p>
+  </div>
+</div>
+<p class="foot">Bronco Lost &amp; Found  ·  3</p>
+<aside class="notes">Three users: owner, finder, staff. The matching engine is our own code, and we will show it live at the end.</aside>
+
+</div>
+</section>
+<section id="data" data-transition="fade">
+<div class="s" style="gap:56px">
+<div class="head">
+  <p class="eyebrow">Data</p>
+  <h2>A simulated semester, built to be hard</h2>
+</div>
+<div class="kpis">
+  <div class="kpi rise" style="--i:0"><p class="big count">400</p><p class="label">lost reports, one true match each</p></div>
+  <div class="kpi rise" style="--i:1"><p class="big count">2,000</p><p class="label">found items</p></div>
+  <div class="kpi rise" style="--i:2"><p class="big count">1,600</p><p class="label">distractors: same type, often same colour</p></div>
+  <div class="kpi rise" style="--i:3"><p class="big">×2</p><p class="label">a held-out collection, different seed</p></div>
+</div>
+<div class="card hi rise" style="--i:4; padding:32px 48px">
+  <p class="body" style="font-size:32px">Owners know the brand and exact colour. Finders write “dark bag”, misspell, and name the building next door.</p>
+</div>
+<p class="foot">Bronco Lost &amp; Found  ·  4</p>
+<aside class="notes">No real WMU data exists, so we generated a semester and made it hard: 1,600 distractors sharing types and colours, finders who misspell and name the wrong building, and vocabulary our lexicon has never seen. Relevance is graded, and a second seed is held out.</aside>
+
+</div>
+</section>
+<section id="pipeline" data-transition="fade">
+<div class="s" style="gap:40px">
+<div class="head">
+  <p class="eyebrow">System</p>
+  <h2>Analyse, retrieve, re-rank</h2>
+</div>
+<div class="cards">
+  <div class="card fragment" data-fragment-index="1" style="gap:12px; padding:40px">
+    <p class="eyebrow" style="font-size:22px">1 · Analyse</p>
+    <p class="title" style="font-size:36px">Attribute-aware tokenizer</p>
+    <p class="body" style="font-size:26px">Words + canonical TYPE, COLOR, BRAND, LOC, DATE tokens</p>
+  </div>
+  <div class="card fragment" data-fragment-index="2" style="gap:12px; padding:40px">
+    <p class="eyebrow" style="font-size:22px">2 · Retrieve · recall</p>
+    <p class="title" style="font-size:36px">BM25 on two indexes</p>
+    <p class="body" style="font-size:26px">Up to 70 candidates per report</p>
+  </div>
+  <div class="card fragment" data-fragment-index="3" style="gap:12px; padding:40px">
+    <p class="eyebrow" style="font-size:22px">3 · Re-rank · precision</p>
+    <p class="title" style="font-size:36px">LightGBM, 25 features</p>
+    <p class="body" style="font-size:26px">Outputs P(true match): the confidence</p>
+  </div>
+</div>
+<div class="frame rise" style="--i:1; padding:16px 24px">
+  <img src="img/pipeline.png" alt="Pipeline diagram: a lost report goes through the attribute-aware tokenizer, then BM25 on an attribute index and a character 3-gram index, then a LightGBM re-ranker, producing a 94% strong match shown to the owner" style="height:320px">
+</div>
+<p class="foot">Bronco Lost &amp; Found  ·  5</p>
+<aside class="notes">Three stages, one job each. Click through: analyse the text, retrieve for recall, re-rank for precision. A few milliseconds per request.</aside>
+
+</div>
+</section>
+<section id="tokenizer" data-transition="fade">
+<div class="s" style="gap:32px">
+<div class="head">
+  <p class="eyebrow">Tokenization · one real query</p>
+  <h2>Only one tokenizer links “wallet” to “purse”</h2>
+</div>
+<div style="display:flex; gap:32px">
+  <div class="card rise" style="--i:0; flex:1; gap:6px; padding:24px 32px">
+    <p class="label">Lost</p>
+    <p style="font-size:28px; color:#2A170B; font-style:italic">“…my black <b>wallet</b> in the hallway of <b>Sangren</b> around October 10. It's a Fossil…”</p>
+  </div>
+  <div class="card rise" style="--i:1; flex:1; gap:6px; padding:24px 32px">
+    <p class="label">Found · the true match</p>
+    <p style="font-size:28px; color:#2A170B; font-style:italic">“Picked up blk <b>purse</b> near <b>Sangren Hall</b> on 10/11…”</p>
+  </div>
+</div>
+<div style="display:grid; grid-template-columns:300px 1fr 1fr; gap:20px 32px; align-items:center">
+  <p class="step fragment" data-fragment-index="1"><b>Standard</b></p>
+  <div class="tokens fragment" data-fragment-index="1"><p class="tok">black</p><p class="tok">wallet</p><p class="tok hit">sangren</p><p class="tok hit">10</p><p class="tok">fossil</p></div>
+  <div class="tokens fragment" data-fragment-index="1"><p class="tok">blk</p><p class="tok">purs</p><p class="tok hit">sangren</p><p class="tok hit">10</p><p class="tok">11</p></div>
+  <p class="step fragment" data-fragment-index="2"><b>Attribute-aware</b></p>
+  <div class="tokens fragment" data-fragment-index="2"><p class="tok">wallet</p><p class="tok attr hit">TYPE_wallet</p><p class="tok attr hit">LOC_sangren</p><p class="tok attr">BRAND_fossil</p><p class="tok attr">DATE_20261010</p></div>
+  <div class="tokens fragment" data-fragment-index="2"><p class="tok">purs</p><p class="tok attr hit">TYPE_wallet</p><p class="tok attr hit">LOC_sangren</p><p class="tok attr">DATE_20261011</p></div>
+  <p class="step fragment" data-fragment-index="3"><b>Character 3-gram</b></p>
+  <div class="tokens fragment" data-fragment-index="3"><p class="tok hit">san</p><p class="tok hit">ngr</p><p class="tok hit">ren</p><p class="tok hit">ck#</p><p class="tok">+52 more</p></div>
+  <div class="tokens fragment" data-fragment-index="3"><p class="tok hit">san</p><p class="tok hit">ngr</p><p class="tok hit">ren</p><p class="tok hit">ck#</p><p class="tok">+40 more</p></div>
+</div>
+<div class="row fragment" data-fragment-index="4" style="gap:32px">
+  <p class="big" style="font-size:80px">50th → 1st</p>
+  <p class="lead" style="font-size:32px">Text alone ranks the true match near 50th. The ranker puts it first.</p>
+</div>
+<p class="foot">Bronco Lost &amp; Found  ·  6</p>
+<aside class="notes">A real query. Blue means shared. Click: the standard tokenizer shares sangren and the number 10, which is luck: a day on one side, a month on the other. Click: attribute-aware adds canonical tokens, and TYPE_wallet is the only thing that connects wallet and purse. Click: trigrams share fifteen pieces, mostly noise like ck-hash from black and pick. Click: text alone ranks the match near fiftieth; the ranker puts it first.</aside>
+
+</div>
+</section>
+<section id="weighting" class="alt" data-transition="fade">
+<div class="s">
+<div class="head">
+  <p class="eyebrow">Ranking models</p>
+  <h2>TF, TF-IDF and BM25, all on our own index</h2>
+</div>
+<div style="display:flex; gap:48px; flex:1; align-items:center">
+  <div style="flex:1; display:flex; flex-direction:column; gap:32px">
+    <div class="row rise" style="--i:0"><div class="dot" style="background:#00b894"></div><p class="step"><b>TF</b> · how often</p></div>
+    <div class="row rise" style="--i:1"><div class="dot" style="background:#f47230"></div><p class="step"><b>TF-IDF</b> · how often, how rare</p></div>
+    <div class="row rise" style="--i:2"><div class="dot" style="background:#257DE0"></div><p class="step"><b>BM25</b> · plus saturation and length</p></div>
+    <div class="card hi rise" style="--i:3; padding:28px 36px; gap:4px; margin-top:16px">
+      <p class="num" style="font-size:72px">0.366 – 0.399</p>
+      <p class="label">NDCG@5 across the whole k1 × b grid. Tuning changes nothing.</p>
+    </div>
+  </div>
+  <div class="frame rise" style="--i:2; width:700px; padding:16px">
+    <img src="img/heatmap.png" alt="Heatmap of NDCG@5 over BM25 parameters k1 from 0.5 to 2 and b from 0 to 1; values range from 0.366 to 0.399 and the default k1 1.2, b 0.75 is outlined at 0.398" style="height:540px">
+  </div>
+</div>
+<p class="foot">Bronco Lost &amp; Found  ·  7</p>
+<aside class="notes">Three ranking functions on our own inverted index. TF counts. TF-IDF adds rarity. BM25 adds saturation and length normalisation. Experiment three swept BM25's two parameters: the whole grid sits between 0.366 and 0.399, and the textbook default is within a thousandth of the best.</aside>
+
+</div>
+</section>
+<section id="retrieval" data-transition="fade">
+<div class="s">
+<div class="head">
+  <p class="eyebrow">Candidate retrieval</p>
+  <h2>Recall first</h2>
+</div>
+<div style="display:flex; gap:40px; align-items:center; flex:1">
+  <div style="flex:1; display:flex; flex-direction:column; gap:24px">
+    <div class="card rise" style="--i:0; gap:6px; padding:32px 40px">
+      <p class="title">Attribute index · top 50</p>
+      <p class="body" style="font-size:26px">Words + canonical tokens</p>
+    </div>
+    <div class="card rise" style="--i:1; gap:6px; padding:32px 40px">
+      <p class="title">Character 3-gram index · top 20</p>
+      <p class="body" style="font-size:26px">Catches spellings the lexicon never saw</p>
+    </div>
+  </div>
+  <x-shape kind="arrow-right" style="width:96px; height:48px; background:#E9B427"></x-shape>
+  <div class="card hi rise" style="--i:2; flex:1; gap:8px; padding:48px; align-items:center">
+    <p class="num count" style="font-size:176px">95.25%</p>
+    <p class="body" style="font-size:30px; text-align:center">of true matches reach the pool.<br>The ceiling for every later stage.</p>
+  </div>
+</div>
+<p class="foot">Bronco Lost &amp; Found  ·  8</p>
+<aside class="notes">Stage two is tuned for recall, because a ranker can only reorder what it is given. Two indexes, union of up to 70 candidates. The true item is in that pool 95.25 percent of the time. Remember the number: it caps everything after it.</aside>
+
+</div>
+</section>
+<section id="signals" class="dark" data-transition="fade">
+<div class="s" style="gap:56px">
+<div class="head">
+  <p class="eyebrow">Beyond the words</p>
+  <h2>Dates and places tell look-alikes apart</h2>
+</div>
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:32px">
+  <div class="card rise" style="--i:0; gap:8px; padding:40px"><p class="title">Impossible dates</p><p class="body">Found before it was lost? Dropped.</p></div>
+  <div class="card rise" style="--i:1; gap:8px; padding:40px"><p class="title">Recency prior</p><p class="body">Found soon after? Boosted.</p></div>
+  <div class="card rise" style="--i:2; gap:8px; padding:40px"><p class="title">Campus map</p><p class="body">Waldo and Sangren are neighbours.</p></div>
+  <div class="card rise" style="--i:3; gap:8px; padding:40px"><p class="title">Similar colours</p><p class="body">Black ≈ navy, grey ≈ silver.</p></div>
+</div>
+<p class="lead rise" style="--i:4; font-size:36px">None of this is in the description. That is why it works.</p>
+<p class="foot">Bronco Lost &amp; Found  ·  9</p>
+<aside class="notes">Words cannot separate two black wallets. These four signals can, and none of them lives in the text.</aside>
+
+</div>
+</section>
+<section id="ltr" data-transition="fade">
+<div class="s" style="gap:48px">
+<div class="head">
+  <p class="eyebrow">Learning to rank</p>
+  <h2>A LightGBM classifier orders the candidates</h2>
+</div>
+<div class="kpis">
+  <div class="kpi rise" style="--i:0"><p class="big" style="font-size:96px">7</p><p class="label">lexical: BM25, TF-IDF, ranks</p></div>
+  <div class="kpi rise" style="--i:1"><p class="big" style="font-size:96px">13</p><p class="label">attributes: matches, similar, conflicts</p></div>
+  <div class="kpi rise" style="--i:2"><p class="big" style="font-size:96px">3</p><p class="label">date: gap, impossible, decay</p></div>
+  <div class="kpi rise" style="--i:3"><p class="big" style="font-size:96px">2</p><p class="label">lengths</p></div>
+</div>
+<table class="rise" style="--i:4; font-size:30px">
+  <tr class="hdr"><th>E6 · 5-fold CV</th><th class="r">Success@5</th><th class="r">MRR</th><th class="r">NDCG@5</th></tr>
+  <tr><td>Logistic regression</td><td class="r">94.75%</td><td class="r">0.877</td><td class="r">0.790</td></tr>
+  <tr class="band"><td>LambdaMART</td><td class="r">95.25%</td><td class="r">0.878</td><td class="r">0.839</td></tr>
+  <tr class="win"><td>LightGBM binary · chosen for MRR</td><td class="r">95.25%</td><td class="r">0.892</td><td class="r">0.812</td></tr>
+</table>
+<p class="foot">Bronco Lost &amp; Found  ·  10</p>
+<aside class="notes">25 features in four groups. We compared three rankers. LambdaMART wins NDCG because it learns the graded labels; the binary classifier wins MRR because it hunts the one true item. Owners want their item first, so we chose it, and its output is the confidence percentage.</aside>
+
+</div>
+</section>
+<section id="evaluate" class="alt" data-transition="fade">
+<div class="s" style="gap:48px">
+<div class="head">
+  <p class="eyebrow">Evaluation</p>
+  <h2>Three headline metrics, eight experiments</h2>
+</div>
+<div style="display:flex; gap:48px; flex:1">
+  <div style="flex:1; display:flex; flex-direction:column; gap:32px">
+    <div class="row rise" style="--i:0"><div class="dot"></div><p class="step"><b>Success@k</b> · is the owner's item in the top k?</p></div>
+    <div class="row rise" style="--i:1"><div class="dot"></div><p class="step"><b>MRR</b> · how high is it?</p></div>
+    <div class="row rise" style="--i:2"><div class="dot"></div><p class="step"><b>NDCG@5</b> · are the plausible ones well ordered?</p></div>
+    <p class="small rise" style="--i:3">Also P@5, R@5, F1@5, MAP. Paired randomization tests, 5,000 permutations.</p>
+  </div>
+  <div style="width:760px; display:grid; grid-template-columns:1fr 1fr; gap:16px">
+    <p class="tok rise" style="--i:1; font-family:'DM Sans', Arial, sans-serif; font-size:24px; padding:14px 20px"><b>E1</b> · 36 configurations</p>
+    <p class="tok rise" style="--i:2; font-family:'DM Sans', Arial, sans-serif; font-size:24px; padding:14px 20px"><b>E2</b> · main effects, significance</p>
+    <p class="tok rise" style="--i:3; font-family:'DM Sans', Arial, sans-serif; font-size:24px; padding:14px 20px"><b>E3</b> · BM25 k1 × b sweep</p>
+    <p class="tok rise" style="--i:4; font-family:'DM Sans', Arial, sans-serif; font-size:24px; padding:14px 20px"><b>E4</b> · query expansion</p>
+    <p class="tok rise" style="--i:5; font-family:'DM Sans', Arial, sans-serif; font-size:24px; padding:14px 20px"><b>E5</b> · date filter and prior</p>
+    <p class="tok rise" style="--i:6; font-family:'DM Sans', Arial, sans-serif; font-size:24px; padding:14px 20px"><b>E6</b> · rankers, ablation, hand rule</p>
+    <p class="tok rise" style="--i:7; font-family:'DM Sans', Arial, sans-serif; font-size:24px; padding:14px 20px"><b>E7</b> · held-out collection</p>
+    <p class="tok rise" style="--i:8; font-family:'DM Sans', Arial, sans-serif; font-size:24px; padding:14px 20px"><b>E8</b> · Terrier cross-check</p>
+  </div>
+</div>
+<p class="foot">Bronco Lost &amp; Found  ·  11</p>
+<aside class="notes">Success at k for owners, MRR for ranking the exact item, NDCG for staff triage. The precision ceiling is 0.655, since most queries have under five relevant items. Eight experiments, numbered as in the code.</aside>
+
+</div>
+</section>
+<section id="stages" data-transition="fade">
+<div class="s" style="gap:32px">
+<div class="head">
+  <p class="eyebrow">Main result · Success@5 and Success@1</p>
+  <h2>Each stage helps: 43% to 95%</h2>
+</div>
+<div style="display:flex; gap:48px; align-items:center">
+  <div class="chart" style="width:1100px; height:520px">
+    <svg viewBox="0 0 1100 520" width="1100" height="520" aria-label="Line chart: Success@5 rises 42.75, 63, 78.25, 95.25 percent and Success@1 rises 19.25, 35, 46.5, 84 percent across baseline, attribute-aware BM25, date filter and prior, and the LightGBM ranker; a dashed line marks the 95.25 percent candidate-pool ceiling">
+      <style>
+        .d5 { stroke-dasharray: 1000; animation: draw 1.4s cubic-bezier(.3,.6,.3,1) both; animation-delay: .3s; }
+        .d1 { stroke-dasharray: 1000; animation: draw 1.4s cubic-bezier(.3,.6,.3,1) both; animation-delay: .7s; }
+        .p5 { animation: pop .35s ease-out both; }
+        .p1 { animation: pop .35s ease-out both; }
+        @keyframes draw { from { stroke-dashoffset: 1000; } }
+        @keyframes pop { from { opacity: 0; } }
+      </style>
+      <g stroke="#E9E2D7" stroke-width="1.5">
+        <line x1="80" y1="460" x2="1080" y2="460"/><line x1="80" y1="376" x2="1080" y2="376"/><line x1="80" y1="292" x2="1080" y2="292"/>
+        <line x1="80" y1="208" x2="1080" y2="208"/><line x1="80" y1="124" x2="1080" y2="124"/><line x1="80" y1="40" x2="1080" y2="40"/>
+      </g>
+      <line x1="80" y1="60" x2="1080" y2="60" stroke="#A89C8E" stroke-width="2" stroke-dasharray="10 8"/>
+      <path class="d5" d="M120 280.5 L420 195.4 L720 131.4 L1020 60" fill="none" stroke="#257DE0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path class="d1" d="M120 379.2 L420 313 L720 264.7 L1020 107.2" fill="none" stroke="#F47230" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle class="p5" cx="120" cy="280.5" r="12" fill="#257DE0" stroke="#FAF6EF" stroke-width="4" style="animation-delay:.4s"/>
+      <circle class="p5" cx="420" cy="195.4" r="12" fill="#257DE0" stroke="#FAF6EF" stroke-width="4" style="animation-delay:.8s"/>
+      <circle class="p5" cx="720" cy="131.4" r="12" fill="#257DE0" stroke="#FAF6EF" stroke-width="4" style="animation-delay:1.2s"/>
+      <circle class="p5" cx="1020" cy="60" r="12" fill="#257DE0" stroke="#FAF6EF" stroke-width="4" style="animation-delay:1.6s"/>
+      <rect class="p1" x="108" y="367.2" width="24" height="24" fill="#F47230" stroke="#FAF6EF" stroke-width="4" style="animation-delay:.8s"/>
+      <rect class="p1" x="408" y="301" width="24" height="24" fill="#F47230" stroke="#FAF6EF" stroke-width="4" style="animation-delay:1.2s"/>
+      <rect class="p1" x="708" y="252.7" width="24" height="24" fill="#F47230" stroke="#FAF6EF" stroke-width="4" style="animation-delay:1.6s"/>
+      <rect class="p1" x="1008" y="95.2" width="24" height="24" fill="#F47230" stroke="#FAF6EF" stroke-width="4" style="animation-delay:2s"/>
+    </svg>
+    <p class="rise" style="--i:4; left:65px; top:236px; width:110px; text-align:center; font-weight:700">42.75%</p>
+    <p class="rise" style="--i:7; left:365px; top:151px; width:110px; text-align:center; font-weight:700">63%</p>
+    <p class="rise" style="--i:10; left:665px; top:87px; width:110px; text-align:center; font-weight:700">78.25%</p>
+    <p class="rise" style="--i:13; left:965px; top:16px; width:110px; text-align:center; font-weight:700">95.25%</p>
+    <p class="rise" style="--i:7; left:65px; top:397px; width:110px; text-align:center; font-weight:700">19.25%</p>
+    <p class="rise" style="--i:10; left:365px; top:331px; width:110px; text-align:center; font-weight:700">35%</p>
+    <p class="rise" style="--i:13; left:665px; top:283px; width:110px; text-align:center; font-weight:700">46.5%</p>
+    <p class="rise" style="--i:16; left:965px; top:125px; width:110px; text-align:center; font-weight:700">84%</p>
+    <p class="rise" style="--i:4; left:200px; top:180px; width:180px; color:#1B64BE; font-weight:700">Success@5</p>
+    <p class="rise" style="--i:7; left:125px; top:432px; width:180px; color:#C4521A; font-weight:700">Success@1</p>
+    <p style="left:560px; top:28px; width:380px; color:#7A6A58">ceiling: pool recall 95.25%</p>
+    <p style="left:0; top:470px; width:240px; text-align:center; color:#7A6A58">Baseline</p>
+    <p style="left:300px; top:470px; width:240px; text-align:center; color:#7A6A58">Attribute + BM25</p>
+    <p style="left:600px; top:470px; width:240px; text-align:center; color:#7A6A58">+ Date filter + prior</p>
+    <p style="left:900px; top:470px; width:240px; text-align:center; color:#7A6A58">LightGBM ranker</p>
+  </div>
+  <div style="flex:1; display:flex; flex-direction:column; gap:28px">
+    <div class="kpi rise" style="--i:8"><p class="big" style="font-size:88px">+20 pts</p><p class="label">attribute-aware + BM25</p></div>
+    <div class="kpi rise" style="--i:11"><p class="big" style="font-size:88px">+15 pts</p><p class="label">date filter + prior</p></div>
+    <div class="kpi rise" style="--i:14"><p class="big" style="font-size:88px">+17 pts</p><p class="label">learned ranker · ends at the ceiling</p></div>
+  </div>
+</div>
+<p class="foot">Bronco Lost &amp; Found  ·  12</p>
+<aside class="notes">The headline. The baseline finds the item in the top five for under half of reports. Attribute tokens and BM25: 63. Date filter and prior: 78. The ranker: 95.25, exactly the pool's ceiling. And look at the orange line: Success at 1 nearly doubles at the ranking stage, from 46 to 84 percent. Held out: 93.5.</aside>
+
+</div>
+</section>
+<section id="factorial" data-transition="fade">
+<div class="s" style="gap:32px">
+<div class="head">
+  <p class="eyebrow">E1 + E2 · 36 configurations</p>
+  <h2>What matters: the tokenizer, then stopwords</h2>
+</div>
+<div style="display:flex; gap:48px; flex:1; align-items:center">
+  <div class="frame rise" style="--i:0; flex:1; padding:16px 24px">
+    <img src="img/factorial.png" alt="Dot plot of NDCG@5 for all 36 configurations grouped by tokenizer: attribute-aware rows sit between 0.26 and 0.40, standard and character 3-gram rows between 0.16 and 0.30; BM25, TF-IDF and TF are separate markers in each row" style="height:500px">
+  </div>
+  <div style="width:560px; display:flex; flex-direction:column; gap:36px">
+    <div class="row fragment" data-fragment-index="1"><div class="dot"></div><p class="step"><b>Tokenizer</b> · +0.10</p></div>
+    <div class="row fragment" data-fragment-index="2"><div class="dot"></div><p class="step"><b>Stopwords</b> · +0.035</p></div>
+    <div class="row fragment" data-fragment-index="3"><div class="dot" style="background:#A89C8E"></div><p class="step"><b>Stemming</b> · ≈ 0, not significant</p></div>
+    <div class="row fragment" data-fragment-index="4"><div class="dot" style="background:#257DE0"></div><p class="step"><b>BM25</b> &gt; TF-IDF &gt; TF</p></div>
+  </div>
+</div>
+<p class="foot">Bronco Lost &amp; Found  ·  13</p>
+<aside class="notes">The full grid the course asked for. Each row is a tokenizer and text setting; the markers are the models. Click: the attribute-aware block sits far right, a tenth of NDCG. Click: stopword rows sit right of kept rows, most for TF. Click: stemming rows are indistinguishable from their neighbours. Click: BM25 is rightmost in almost every row.</aside>
+
+</div>
+</section>
+<section id="tokgain" class="alt" data-transition="fade">
+<div class="s">
+<div class="head">
+  <p class="eyebrow">E2b · date-token ablation</p>
+  <h2>Tokenizer gain: half vocabulary, half dates</h2>
+</div>
+<div style="display:flex; gap:64px; flex:1; align-items:center">
+  <div class="frame" style="flex:1; padding:40px 48px 24px; gap:0">
+    <div style="height:380px; display:flex; align-items:flex-end; gap:72px; padding:0 40px">
+      <div style="flex:1; display:flex; flex-direction:column; justify-content:flex-end; gap:12px; height:380px">
+        <p class="ink" style="font-size:40px; font-weight:700; text-align:center">0.295</p>
+        <div style="height:224px; background:#A89C8E; border-radius:10px 10px 0 0"></div>
+      </div>
+      <div class="fragment" data-fragment-index="1" style="flex:1; display:flex; flex-direction:column; justify-content:flex-end; gap:12px; height:380px">
+        <p class="ink" style="font-size:40px; font-weight:700; text-align:center">0.344</p>
+        <div style="height:262px; background:#84B9F3; border-radius:10px 10px 0 0"></div>
+      </div>
+      <div class="fragment" data-fragment-index="2" style="flex:1; display:flex; flex-direction:column; justify-content:flex-end; gap:12px; height:380px">
+        <p class="ink" style="font-size:40px; font-weight:700; text-align:center">0.398</p>
+        <div style="height:303px; background:#257DE0; border-radius:10px 10px 0 0"></div>
+      </div>
+    </div>
+    <hr style="border-top:2px solid #A89C8E; margin:0">
+    <div style="display:flex; gap:72px; padding:16px 40px 0">
+      <p class="small" style="flex:1; text-align:center; color:#2A170B">Standard</p>
+      <p class="small" style="flex:1; text-align:center; color:#2A170B">Attribute-aware,<br>no DATE token</p>
+      <p class="small" style="flex:1; text-align:center; color:#2A170B">Attribute-aware,<br>full</p>
+    </div>
+  </div>
+  <div style="width:520px; display:flex; flex-direction:column; gap:40px">
+    <div class="kpi fragment" data-fragment-index="1"><p class="big" style="font-size:112px">+0.05</p><p class="label">from vocabulary</p></div>
+    <div class="kpi fragment" data-fragment-index="2"><p class="big" style="font-size:112px">+0.05</p><p class="label">from exact dates</p></div>
+    <p class="small fragment" data-fragment-index="2">NDCG@5 · each step p &lt; 0.001</p>
+  </div>
+</div>
+<p class="foot">Bronco Lost &amp; Found  ·  14</p>
+<aside class="notes">A sceptical question: is the tokenizer understanding vocabulary, or just matching dates? We withheld the DATE token. Click: vocabulary alone adds 0.05. Click: exact dates add another 0.05. Half and half, both significant.</aside>
+
+</div>
+</section>
+<section id="qe-dates" data-transition="fade">
+<div class="s" style="gap:48px">
+<div class="head">
+  <p class="eyebrow">E4 + E5</p>
+  <h2>More words hurt. The date helped.</h2>
+</div>
+<div style="display:flex; gap:40px; flex:1">
+  <div class="card rise" style="--i:0; flex:1; gap:16px; padding:48px">
+    <p class="label">E4 · RM3 query expansion, three settings</p>
+    <p class="big" style="font-size:120px; color:#C4521A">−0.06</p>
+    <p class="body" style="font-size:28px">NDCG@5 below plain BM25 in all three settings (−0.035 to −0.060). Feedback documents were <i>other people's</i> similar items.</p>
+  </div>
+  <div class="card hi rise" style="--i:1; flex:1; gap:16px; padding:48px">
+    <p class="label">E5 · impossible-date filter + recency prior</p>
+    <p class="big" style="font-size:120px">+0.14</p>
+    <p class="body" style="font-size:28px">NDCG@5 from 0.398 to 0.538. Success@5 from 63% to 78%.</p>
+  </div>
+</div>
+<p class="foot">Bronco Lost &amp; Found  ·  15</p>
+<aside class="notes">We tried the classic move, pseudo-relevance feedback with RM3, in three settings, and it made things worse every time: in a collection full of look-alikes, feedback terms pull the query towards other people's items. Simply using the date did far more.</aside>
+
+</div>
+</section>
+<section id="rule" class="dark" data-transition="fade">
+<div class="s" style="gap:48px">
+<div class="head">
+  <p class="eyebrow">E6b · the sceptic's test</p>
+  <h2>Does the learned ranker earn its place?</h2>
+</div>
+<p class="lead rise" style="--i:0">Hand rule, no training: <b>fewest conflicts, then closest date.</b></p>
+<table class="rise" style="--i:1; color:#FAF6EF; font-size:32px">
+  <tr style="background:#3A2614"><th>Method</th><th class="r">Success@5</th><th class="r">Success@1</th><th class="r">MRR</th><th class="r">NDCG@5</th></tr>
+  <tr><td>Hand rule</td><td class="r">94.25%</td><td class="r">72.0%</td><td class="r">0.818</td><td class="r">0.725</td></tr>
+  <tr style="background:#4A3214"><td>LightGBM ranker</td><td class="r">95.25%</td><td class="r">84.0%</td><td class="r">0.892</td><td class="r">0.812</td></tr>
+</table>
+<div class="cards">
+  <div class="card fragment" data-fragment-index="1" style="gap:8px; padding:36px 40px">
+    <p class="title">Finding the item: a tie</p>
+    <p class="body">p = 0.12</p>
+  </div>
+  <div class="card fragment" data-fragment-index="2" style="gap:8px; padding:36px 40px">
+    <p class="title">Ordering the top five: the ranker wins</p>
+    <p class="body">p &lt; 0.001 · Success@1 72% → 84%</p>
+  </div>
+</div>
+<p class="foot">Bronco Lost &amp; Found  ·  16</p>
+<aside class="notes">Before celebrating the ranker, we tested it against a rule anyone could write. Click: on finding the item at all, it is a tie. Click: on ordering, the ranker wins clearly, lifting the exact item to first place for 84 percent of owners instead of 72. The model is for ordering, not for finding.</aside>
+
+</div>
+</section>
+<section id="drivers" data-transition="fade">
+<div class="s" style="gap:32px">
+<div class="head">
+  <p class="eyebrow">E6 · feature importance and ablation</p>
+  <h2>Dates and conflicts drive the ranker, not words</h2>
+</div>
+<div style="display:flex; gap:32px; flex:1">
+  <div class="frame rise" style="--i:0; flex:1.2; padding:16px 24px">
+    <img src="img/features.png" alt="Horizontal bar chart of the ten most important LightGBM features by share of gain: date-decay score 35.7%, conflicting attributes 31.3%, normalized BM25 on the attribute index 7.8%, date gap 5.7%, then features under 4% each" style="height:430px">
+    <p class="caption">Share of gain, top 10 of 25 features</p>
+  </div>
+  <div class="frame rise" style="--i:1; flex:1; padding:16px 24px">
+    <img src="img/ablation.png" alt="Bar chart of the change in NDCG@5 when one feature group is removed and the model retrained: date minus 0.164, attributes minus 0.068, 3-gram lexical plus 0.001, all lexical plus 0.004" style="height:430px">
+    <p class="caption">NDCG@5 change when a group is removed</p>
+  </div>
+</div>
+<div class="row rise" style="--i:2; gap:40px">
+  <p class="big" style="font-size:72px">−0.164</p><p class="step">without dates</p>
+  <p class="big" style="font-size:72px; margin-left:40px">±0.00</p><p class="step">without <i>any</i> text score</p>
+</div>
+<p class="foot">Bronco Lost &amp; Found  ·  17</p>
+<aside class="notes">Two features carry two-thirds of the gain: date decay and the count of conflicts. Remove the date features and NDCG drops by 0.164. Remove every lexical feature and nothing changes. Text still builds the candidate pool; it just adds little ranking information once the model knows the dates and conflicts.</aside>
+
+</div>
+</section>
+<section id="staffk" class="alt" data-transition="fade">
+<div class="s" style="gap:32px">
+<div class="head">
+  <p class="eyebrow">At the desk</p>
+  <h2>How many items must staff check?</h2>
+</div>
+<div style="display:flex; gap:48px; flex:1; align-items:center">
+  <div class="frame rise" style="--i:0; flex:1; padding:16px 24px">
+    <img src="img/success-at-k.png" alt="Success@k curves for k from 1 to 20: the learning-to-rank curve starts at 0.84 and is flat at about 0.95 from k 5; best text plus date prior rises from 0.47 to 0.94; the baseline rises slowly from 0.19 to 0.70" style="height:540px">
+  </div>
+  <div style="width:520px; display:flex; flex-direction:column; gap:40px">
+    <div class="kpi rise" style="--i:1"><p class="big">1</p><p class="label">item resolves 84% of reports</p></div>
+    <div class="kpi rise" style="--i:2"><p class="big">5</p><p class="label">items resolve 95%, then the curve is flat</p></div>
+  </div>
+</div>
+<p class="foot">Bronco Lost &amp; Found  ·  18</p>
+<aside class="notes">For a desk worker: check one item and 84 percent of reports are resolved; check five and it is 95. The baseline needs twenty checks to reach 70. The curve goes flat at five, the pool ceiling again: more gains need better recall, not a better ranker.</aside>
+
+</div>
+</section>
+<section id="sanity" data-transition="fade">
+<div class="s" style="gap:32px">
+<div class="head">
+  <p class="eyebrow">E7 + E8 · sanity checks</p>
+  <h2>A held-out seed and Terrier both agree</h2>
+</div>
+<div style="display:flex; gap:48px; flex:1; align-items:center">
+  <div style="flex:1; display:flex; flex-direction:column; gap:40px">
+    <div class="kpi rise" style="--i:0"><p class="big count" style="font-size:96px">93.5%</p><p class="label">Success@5 on a held-out collection, ranker trained on the main one (vs. 95.25%)</p></div>
+    <div class="kpi rise" style="--i:1"><p class="big" style="font-size:96px">≤ 0.03</p><p class="label">NDCG@5 gap between Terrier and our engine, all 12 standard-tokenizer runs</p></div>
+    <div class="kpi rise" style="--i:2"><p class="big" style="font-size:96px">0.1622 = 0.1622</p><p class="label">plain TF, identical to four decimals</p></div>
+  </div>
+  <div class="frame rise" style="--i:2; width:620px; padding:16px">
+    <img src="img/terrier.png" alt="Scatter plot of NDCG@5 in Terrier versus our engine for 12 standard-tokenizer configurations; all points lie within a plus or minus 0.03 band of the diagonal, TF-IDF points below it and BM25 points above it" style="height:460px">
+    <p class="caption">Caveat: in Terrier, TF-IDF ties BM25. “BM25 wins” holds for our cosine TF-IDF.</p>
+  </div>
+</div>
+<p class="foot">Bronco Lost &amp; Found  ·  19</p>
+<aside class="notes">Two checks. A held-out seed loses under two points, so we are not memorising. And the twelve standard-tokenizer runs through Terrier agree within 0.03, with plain TF identical to four decimals. One caveat: Terrier's TF-IDF is a Robertson model and ties BM25 there, so BM25-beats-TF-IDF is about our cosine implementation.</aside>
+
+</div>
+</section>
+<section id="demo" class="gold" data-transition="fade">
+<div class="s" style="justify-content:center; gap:32px">
+<p class="eyebrow rise" style="--i:0; color:#5A3E00">Live demo</p>
+<h1 class="rise" style="--i:1; font-size:144px">Lose a backpack.<br>Find it in one click.</h1>
+<div class="rise" style="--i:2; display:flex; gap:32px; margin-top:16px">
+  <div style="background:#2A170B; border-radius:20px; padding:28px 36px; display:flex; flex-direction:column; gap:4px; flex:1">
+    <p style="font-size:24px; color:#E9B427; font-weight:700; letter-spacing:2px; text-transform:uppercase">1 · Owner</p>
+    <p style="font-size:28px; color:#FAF6EF">Report “black JanSport bakpack, Waldo, 11/17”, with a typo on purpose</p>
+  </div>
+  <div style="background:#2A170B; border-radius:20px; padding:28px 36px; display:flex; flex-direction:column; gap:4px; flex:1">
+    <p style="font-size:24px; color:#E9B427; font-weight:700; letter-spacing:2px; text-transform:uppercase">2 · Finder</p>
+    <p style="font-size:28px; color:#FAF6EF">Log “dark laptop bag near Sangren Hall” and watch the owner get alerted</p>
+  </div>
+  <div style="background:#2A170B; border-radius:20px; padding:28px 36px; display:flex; flex-direction:column; gap:4px; flex:1">
+    <p style="font-size:24px; color:#E9B427; font-weight:700; letter-spacing:2px; text-transform:uppercase">3 · Staff</p>
+    <p style="font-size:28px; color:#FAF6EF">Approve the claim with the private detail; the item is marked reunited</p>
+  </div>
+</div>
+<p class="foot" style="color:#7A5A10">Bronco Lost &amp; Found</p>
+<aside class="notes">Now the live demo, about ninety seconds. Three steps. Riya reports the backpack with a deliberate typo. Kesava logs the finder's dark laptop bag at Sangren. The owner's page updates with a 94 percent match and the reasons, and staff approve the claim. If the network fails, we have a recorded backup of the same flow.</aside>
+
+</div>
+</section>
+<section id="findings" data-transition="fade">
+<div class="s" style="gap:40px">
+<div class="head">
+  <p class="eyebrow">Takeaways</p>
+  <h2>Six things we learned</h2>
+</div>
+<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:28px; flex:1">
+  <div class="card fragment" data-fragment-index="1" style="gap:10px; padding:36px"><p class="eyebrow" style="font-size:22px">1</p><p class="title" style="font-size:32px">Tokenizer first</p><p class="body" style="font-size:26px">0.353 vs. 0.255 NDCG@5</p></div>
+  <div class="card fragment" data-fragment-index="1" style="gap:10px; padding:36px"><p class="eyebrow" style="font-size:22px">2</p><p class="title" style="font-size:32px">Dates are the strongest signal</p><p class="body" style="font-size:26px">36% of the ranker's gain</p></div>
+  <div class="card fragment" data-fragment-index="1" style="gap:10px; padding:36px"><p class="eyebrow" style="font-size:22px">3</p><p class="title" style="font-size:32px">Fancier is not better</p><p class="body" style="font-size:26px">RM3 and boosting both hurt</p></div>
+  <div class="card fragment" data-fragment-index="2" style="gap:10px; padding:36px"><p class="eyebrow" style="font-size:22px">4</p><p class="title" style="font-size:32px">The metric picks the model</p><p class="body" style="font-size:26px">NDCG says LambdaMART; MRR says binary</p></div>
+  <div class="card fragment" data-fragment-index="2" style="gap:10px; padding:36px"><p class="eyebrow" style="font-size:22px">5</p><p class="title" style="font-size:32px">A simple rule is strong</p><p class="body" style="font-size:26px">94.25% with no training</p></div>
+  <div class="card hi fragment" data-fragment-index="2" style="gap:10px; padding:36px"><p class="eyebrow" style="font-size:22px">6</p><p class="title" style="font-size:32px">Recall caps everything</p><p class="body" style="font-size:26px">95.25% in, 95.25% out</p></div>
+</div>
+<p class="foot">Bronco Lost &amp; Found  ·  21</p>
+<aside class="notes">Six takeaways, two clicks. Tokenizer first. Dates are the strongest signal. Fancier was worse. The metric picks the model. A simple rule is strong. And recall caps everything.</aside>
+
+</div>
+</section>
+<section id="limits" class="alt" data-transition="fade">
+<div class="s" style="gap:48px">
+<div class="head">
+  <p class="eyebrow">Read the 95% as an upper bound</p>
+  <h2>Limitations and next steps</h2>
+</div>
+<div style="display:flex; gap:40px; flex:1">
+  <div class="card rise" style="--i:0; flex:1; gap:20px; padding:40px 48px">
+    <p class="title">Limitations</p>
+    <ul style="font-size:28px">
+      <li>One generator wrote the data, the labels and the rules the ranker learns</li>
+      <li>The lexicon is ours, and covers about 90% of its vocabulary</li>
+      <li>Real reports are messier: wrong dates, missing details</li>
+      <li>Confidence is not yet calibrated</li>
+    </ul>
+  </div>
+  <div class="card hi rise" style="--i:1; flex:1; gap:20px; padding:40px 48px">
+    <p class="title">Next steps</p>
+    <ul style="font-size:28px; color:#D9CBB8">
+      <li>Real, anonymised reports judged by people who did not write the lexicon</li>
+      <li>Staff-approved claims as training labels</li>
+      <li>Sentence embeddings vs. BM25 + LightGBM, measured not assumed</li>
+      <li>Calibrate confidence; richer campus map</li>
+    </ul>
+  </div>
+</div>
+<p class="foot">Bronco Lost &amp; Found  ·  22</p>
+<aside class="notes">Be clear about what 95 percent means: one generator wrote the data, the labels and the rules the ranker learns, so it is an upper bound. The next step is real reports, and the deployed app already collects the labels we need.</aside>
+
+</div>
+</section>
+<section id="thanks" class="dark" data-transition="fade">
+<div class="s" style="justify-content:center; gap:36px">
+<p class="eyebrow rise" style="--i:0">Bronco Lost &amp; Found · CS 6821 Information Retrieval</p>
+<h1 class="rise" style="--i:1; font-size:144px">Thank you.<br>Questions?</h1>
+<div class="rise" style="--i:2; display:flex; gap:32px; margin-top:16px">
+  <div class="card" style="flex:1.2; gap:8px"><p class="label">Code, data generator, experiments, web app</p><p class="body mono" style="font-size:24px; color:#E9B427">github.com/menukaghalan/lost-found-ir</p></div>
+  <div class="card" style="flex:1; gap:8px"><p class="label">Reproduce every number, then the Terrier check</p><p class="body mono" style="font-size:24px; color:#E9B427">python scripts/run_experiments.py</p><p class="body mono" style="font-size:24px; color:#E9B427">python scripts/pyterrier_check.py</p></div>
+</div>
+<p class="foot" style="color:#8C7B66">Kesava Swamy Mohana · Menuka Ghalan · Riya Jain</p>
+<aside class="notes">Thank you. Everything is in the repository: the generator, the engine, the eight experiments and the app, and one command reproduces every number in this talk. We are happy to take questions.</aside>
+
+</div>
+</section>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+<script>
+Reveal.initialize({
+  width: 1920, height: 1080, margin: 0, minScale: 0.05, maxScale: 3,
+  center: false, hash: true, transition: 'fade', transitionSpeed: 'fast',
+  controls: true, progress: true, slideNumber: false, touch: true,
+  plugins: [ RevealNotes ]
+});
+/* count-up: animate the number in each .count element the first time its slide is shown */
+function runCounts(slide) {
+  slide.querySelectorAll('.count').forEach(function (el) {
+    if (el.dataset.done) return; el.dataset.done = '1';
+    var m = el.textContent.trim().match(/^([^0-9]*)([0-9][0-9,]*)(\.[0-9]+)?(.*)$/);
+    if (!m) return;
+    var pre = m[1], suf = m[4], dec = m[3] ? m[3].length - 1 : 0, comma = m[2].indexOf(',') >= 0;
+    var target = parseFloat(m[2].replace(/,/g, '') + (m[3] || '')), t0 = performance.now(), dur = 1200;
+    function fmt(v) {
+      var s = v.toFixed(dec);
+      if (comma) { var p = s.split('.'); s = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (p[1] ? '.' + p[1] : ''); }
+      return pre + s + suf;
+    }
+    function step(now) {
+      var p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(target * e);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+}
+Reveal.on('ready', function (e) { runCounts(e.currentSlide); });
+Reveal.on('slidechanged', function (e) { runCounts(e.currentSlide); });
+</script>
+</body>
+</html>
