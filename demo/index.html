@@ -220,7 +220,10 @@
 </main>
 
 <script type="module">
-const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
+// Python runtime: the copy next to this page first (built by scripts/build_pages.py), the CDN only as a fallback,
+// so ad blockers or networks that block cdn.jsdelivr.net don't break the demo.
+const PYODIDE_VERSION = "314.0.8";          // keep in step with scripts/build_pages.py
+const PYODIDE_SOURCES = ["pyodide/", `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`];
 const $ = (id) => document.getElementById(id);
 const tick = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
 
@@ -391,12 +394,32 @@ function renderEval(info) {
   $("eval-block").hidden = false;
 }
 
+async function startPython() {
+  let lastErr;
+  for (const [i, src] of PYODIDE_SOURCES.entries()) {
+    const base = new URL(src, location.href).href;
+    try {
+      setStatus(i === 0 ? "Starting Python in your browser…" : "Retrying with the Python runtime from the CDN…");
+      const { loadPyodide } = await import(base + "pyodide.mjs");
+      const runtime = await loadPyodide({ indexURL: base });
+      setStatus("Loading NumPy and NLTK…");
+      await runtime.loadPackage(["numpy", "nltk"]);
+      return runtime;
+    } catch (e) {
+      console.warn(`Pyodide from ${base} failed:`, e);
+      lastErr = e;
+    }
+  }
+  throw lastErr;
+}
+
 async function boot() {
+  if (typeof WebAssembly !== "object") {
+    setStatus("This browser can't run WebAssembly, which the demo needs. Try a current Chrome, Firefox, Edge or Safari.", { spin: false, err: true });
+    return;
+  }
   try {
-    const { loadPyodide } = await import(PYODIDE + "pyodide.mjs");
-    py = await loadPyodide({ indexURL: PYODIDE });
-    setStatus("Loading NumPy and NLTK…");
-    await py.loadPackage(["numpy", "nltk"]);
+    py = await startPython();
     setStatus("Unpacking the engine and data…");
     const res = await fetch("app.zip");
     if (!res.ok) throw new Error(`app.zip: HTTP ${res.status}`);
@@ -413,7 +436,8 @@ async function boot() {
     setStatus("Ready. Describe an item or pick an example.", { spin: false });
   } catch (e) {
     console.error(e);
-    setStatus("Couldn't start the matching engine. It needs a recent browser and access to cdn.jsdelivr.net; reload to try again.", { spin: false, err: true });
+    const why = String((e && e.message) || e).split("\n")[0].slice(0, 220);
+    setStatus(`Couldn't start the matching engine (${why}). Try reloading, or a current Chrome, Firefox or Safari; on a phone, try a computer.`, { spin: false, err: true });
   }
 }
 
