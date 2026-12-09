@@ -2,12 +2,49 @@
 
 Context for Claude working in this repo. Read it fully before changing anything.
 
-> **Status note (2026-12-07): the code no longer matches sections 3–7 below.** The `br2` rewrite replaced the
-> Delhi Metro data and the PyTerrier pipeline (`src/lfir/`, `scripts/00…07`) with a synthetic WMU collection
-> (`scripts/data_gen.py`), a from-scratch engine (`lfir/`), a LightGBM re-ranker and a Flask app (`webapp/`).
-> See `README.md` for the current layout and results. Sections 1–2 (course requirements and grading) and the
-> rules in section 9 still apply. Sections 3–8 describe the original plan and are kept until the team decides
-> which design the report follows; the human-written dev/test queries they describe do not exist yet.
+> **Status note (updated 2026-12-09): sections 3–8 describe the ORIGINAL plan, not the code.** The `br2` rewrite
+> replaced the Delhi Metro data and the PyTerrier pipeline (`src/lfir/`, `scripts/00…07`) with a synthetic WMU
+> collection, a from-scratch engine, a LightGBM re-ranker and a Flask app. **The section "Current implementation"
+> right below is what the code does.** Sections 1–2 (course requirements and grading) and the rules in section 9
+> still apply. Sections 3–8 are kept until the team decides which design the report follows (the original scaffold
+> is commit `0e48948`); the human-written dev/test queries they describe do not exist.
+
+## Current implementation (br2) — read this first
+
+Details and results: `README.md`. Branches: `br2` (demo-ready app), `br2-fixes` (fixes on top, PR into `br2`),
+`gh-pages` (static site: slides at `/`, browser demo at `/demo/`). `main` still holds only the scaffold.
+
+**Data** (`scripts/data_gen.py`, seed 42; held-out copy in `data/heldout/`, seed 7). 2,000 found items (400 true
+matches + 1,600 distractors), 400 lost reports with exactly one true match each, graded qrels: 2 = true match,
+1 = same type and colour, found −1…+5 days from the loss. Owners and finders use different vocabularies; the lexicon
+deliberately misses some generator words (knapsack, parka, TNF…). The desk an item is held at is the `held_at`
+column, never part of the text (until 2026-12-09 it was, and leaked place/brand words into 34% of items).
+Regenerating data changes every result: re-run `scripts/run_experiments.py` afterwards.
+
+**Engine** (`lfir/`). `analysis.py`: standard, char-3-gram and attribute-aware tokenizers (lexicon → `TYPE_`,
+`COLOR_`, `BRAND_`, `LOC_`, `DATE_yyyymmdd` tokens; typo fixing with a protected-word list), stopwords, Porter stemming.
+Dates without a year resolve to the year closest to the text's own date (`ref`): `Index` passes each document's date
+and the query date, so pass a `ref` whenever you call `tokenize`, `attributes` or `extract_dates` on dated text.
+`engine.py`: inverted index, TF, TF-IDF (lnc.ltc cosine), BM25, RM3, temporal re-rank. `ranker.py`: candidates =
+BM25 attribute top 50 ∪ char-3-gram top 20, then LightGBM over 25 features → confidence + explanation chips.
+`lgbm_lite.py`: NumPy evaluator of the same model file (browser demo, and fallback when `lightgbm` can't load).
+
+**Experiments** (`scripts/run_experiments.py`, ~2 min): E1 36-config grid, E2 main effects + paired randomization
+tests (5,000 trials, so p = 0.0002 is the floor), E2b date-token ablation, E3 BM25 sweep, E4 RM3/field boost, E5
+temporal prior, E6 LTR + ablation + hand-rule baseline, E7 held-out collection. Writes `results/`, `figures/`,
+`models/ranker.txt`, `models/model_card.json`. E8 (`scripts/pyterrier_check.py`) needs Java and was last run before
+the 2026-12-09 data fix.
+
+**Metrics** (`lfir/metrics.py`, cut-off 5): P@5, R@5, F1@5, MAP with relevant = grade ≥ 1; Success@1/5 and MRR on the
+true match (grade 2) only; DCG@5/NDCG@5 graded with gain 2^g − 1. Headline (main, 5-fold CV): LTR Success@5 94.0%,
+MRR 0.891, NDCG@5 0.776; held-out 94.3% / 0.910 / 0.772.
+
+**App** (`webapp/app.py`, Flask + SQLite, seeded from `data/`): owner tracking links, claims, alerts, staff dashboard
+(PIN), insights, JSON API. **Static demo**: `pages/demo/` (+ `scripts/build_pages.py`) runs `lfir` in the browser via
+Pyodide over the held-out collection; publish by copying the build to `demo/` on `gh-pages` (README §9).
+
+**Checks**: `pytest -q` (28 tests, incl. lgbm_lite vs LightGBM and the desk/year fixes). The project venv needs
+`requirements.txt` + `pytest`; on macOS `brew install libomp` for LightGBM.
 
 ## 1. What this project is
 
@@ -208,6 +245,10 @@ backpack example → takeaways. Keep a recorded demo as backup.
 - **Never tune anything on test results.** Lexicon, weights and model parameters change based
   on dev only.
 - Never commit `data/raw/`, real names, or Kaggle files. Never put real names in the report or slides.
+- In the current implementation, `data/heldout/` plays the test set's role: never tune the lexicon, features or
+  model on it, and report it separately from the main collection.
+- After changing `scripts/data_gen.py`, the lexicon or the ranker features, re-run `scripts/run_experiments.py` and
+  update the numbers in `README.md` (and say which collection and configuration they come from).
 - Run `pytest -q` after code changes. Add a test for new logic that doesn't need Java.
 - Keep metric definitions as in §4. If one changes, say so explicitly, since the report depends on them.
 - Don't invent facts about Delhi Metro stations or lines. Ask, or leave a TODO.

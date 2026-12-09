@@ -35,7 +35,7 @@ class Index:
         self.doc_tf = []                           # doc_idx -> Counter (needed by RM3)
         self.doclen = []
         for i, d in enumerate(docs):
-            c = Counter(self.terms(d["text"]))
+            c = Counter(self.terms(d["text"], d["date"]))
             self.doc_tf.append(c)
             self.doclen.append(sum(c.values()))
             for t, n in c.items():
@@ -51,8 +51,9 @@ class Index:
         self.norm = [math.sqrt(x) or 1.0 for x in norms]
 
     # ------------------------------------------------------------------ text pipeline
-    def terms(self, text):
-        toks = analyse(self.tok.tokenize(text), self.stop, self.stem)
+    def terms(self, text, ref=None):
+        """ref: the text's own date (document date / query date), for dates written without a year."""
+        toks = analyse(self.tok.tokenize(text, ref), self.stop, self.stem)
         return self.tok.post(toks) if hasattr(self.tok, "post") else toks
 
     @property
@@ -95,8 +96,8 @@ class Index:
             raise ValueError(f"unknown model {model}")
         return scores
 
-    def query_weights(self, text, field_boost=None):
-        q = Counter(self.terms(text))
+    def query_weights(self, text, field_boost=None, ref=None):
+        q = Counter(self.terms(text, ref))
         if field_boost:
             q = Counter({t: c * field_boost.get(t.split("_")[0], 1) if t[:1].isupper() else c for t, c in q.items()})
         return dict(q)
@@ -129,7 +130,7 @@ class Index:
         reverse=True : query is a FOUND item and docs are LOST reports (lost date should be <= found date)."""
         if self.N == 0:
             return []
-        q = self.query_weights(query, field_boost)
+        q = self.query_weights(query, field_boost, ref=query_date)
         if rm3:
             q = self.rm3(q, model, **(rm3_args or {}), **kw)
         scores = self.score_weights(q, model, **kw)

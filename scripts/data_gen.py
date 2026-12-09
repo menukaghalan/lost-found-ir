@@ -2,7 +2,8 @@
 Synthetic-but-realistic WMU Lost-and-Found dataset generator.
 
 Produces
-  data/found_items.csv   -> the document collection (what finders turn in)
+  data/found_items.csv   -> the document collection (what finders turn in); held_at, the desk where the item
+                            is kept, is a separate field and is NOT part of the text
   data/lost_reports.csv  -> the queries (what owners report)
   data/qrels.csv         -> graded relevance labels
   data/trec/             -> same data in TREC format (topics / qrels / docs) for Terrier / PyTerrier
@@ -183,8 +184,11 @@ NEARBY = {
 }
 SPOTS = ["2nd floor", "3rd floor", "a study room", "the lobby", "near the elevators", "a classroom",
          "the restroom", "the computer lab", "a lecture hall", "the hallway", "the front desk", "a table by the window"]
+# Where a found item is held.  Kept out of the finder's text: the desk says where the item was turned in, not
+# where it was found, and its words ("Waldo circulation desk", "WMU Public Safety") would otherwise be read as a
+# place or a brand by the tokenizer.  The app stores it in its own column (items.dropoff).
 DESKS = ["Bernhard Center info desk", "Waldo circulation desk", "Floyd Hall main office", "WMU Public Safety",
-         "SRC front desk", "building custodian"]
+         "SRC front desk", "Building custodian"]
 
 
 def fmt_date(d, rng):
@@ -241,6 +245,7 @@ def owner_text(item, lost_date, rng):
 
 
 def finder_text(item, found_date, rng, true_loc=True):
+    """Return (text, held_at): the finder's description and the desk the item was handed to."""
     spec = ITEMS[item["type"]]
     t = rng.choice(spec["finder"])
     c = rng.choice(COLORS[item["color"]][1])
@@ -257,9 +262,8 @@ def finder_text(item, found_date, rng, true_loc=True):
         parts.append(rng.choice([f"Looks like a {b}.", f"Brand: {b}.", f"Says {b} on it."]))
     if rng.random() < 0.50:
         parts.append(rng.choice([f"Detail: {item['detail']}.", f"Noticed: {item['detail']}."]))
-    if rng.random() < 0.6:
-        parts.append(f"Dropped off at {rng.choice(DESKS)}.")
-    return maybe_typo(" ".join(parts), rng, 0.10)
+    held_at = rng.choice(DESKS)
+    return maybe_typo(" ".join(parts), rng, 0.10), held_at
 
 
 def generate(out_dir=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data"), seed=SEED):
@@ -275,8 +279,8 @@ def generate(out_dir=os.path.join(os.path.dirname(os.path.dirname(os.path.abspat
         same_loc = rng.random() > 0.30            # 30% recorded at a nearby building
         lost.append(dict(qid=f"L{q:03d}", text=owner_text(item, lost_d, rng), date=lost_d.isoformat(),
                          type=item["type"], color=item["color"], brand=item["brand"], loc=item["loc"]))
-        found.append(dict(docno=None, text=finder_text(item, found_d, rng, same_loc), date=found_d.isoformat(),
-                          type=item["type"], color=item["color"], brand=item["brand"],
+        text, held = finder_text(item, found_d, rng, same_loc)
+        found.append(dict(docno=None, text=text, held_at=held, date=found_d.isoformat(), type=item["type"], color=item["color"], brand=item["brand"],
                           loc=item["loc"] if same_loc else "nearby", owner_qid=f"L{q:03d}"))
 
     # 2) distractors -- half are "hard negatives": same type as some query, often same colour
@@ -289,8 +293,8 @@ def generate(out_dir=os.path.join(os.path.dirname(os.path.dirname(os.path.abspat
         else:
             item = make_item(rng)
         found_d = SEMESTER_START + timedelta(days=rng.randrange(SEMESTER_DAYS + 5))
-        found.append(dict(docno=None, text=finder_text(item, found_d, rng, True), date=found_d.isoformat(),
-                          type=item["type"], color=item["color"], brand=item["brand"], loc=item["loc"], owner_qid=""))
+        text, held = finder_text(item, found_d, rng, True)
+        found.append(dict(docno=None, text=text, held_at=held, date=found_d.isoformat(), type=item["type"], color=item["color"], brand=item["brand"], loc=item["loc"], owner_qid=""))
 
     rng.shuffle(found)
     for i, f in enumerate(found):
@@ -317,7 +321,7 @@ def generate(out_dir=os.path.join(os.path.dirname(os.path.dirname(os.path.abspat
             for r in rows:
                 w.writerow({k: r[k] for k in cols})
 
-    dump("found_items.csv", found, ["docno", "date", "text", "type", "color", "brand", "loc", "owner_qid"])
+    dump("found_items.csv", found, ["docno", "date", "text", "held_at", "type", "color", "brand", "loc", "owner_qid"])
     dump("lost_reports.csv", lost, ["qid", "date", "text", "type", "color", "brand", "loc"])
     dump("qrels.csv", qrels, ["qid", "docno", "grade"])
 

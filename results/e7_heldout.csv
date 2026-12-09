@@ -1,5 +1,5 @@
 system,P@5,R@5,F1@5,Success@1,Success@5,MRR,NDCG@5,MAP
-"Baseline: Std tokenizer, TF-IDF",0.1305,0.2181,0.1481,0.2225,0.465,0.3412,0.2817,0.1904
-Best text pipeline: Attr|Stem|Stop|BM25,0.1745,0.2834,0.1974,0.3775,0.6275,0.4893,0.3981,0.2692
-+ date filter + recency prior,0.274,0.4151,0.3022,0.48,0.77,0.6065,0.5314,0.4044
-Learning-to-rank (trained on main collection only),0.4475,0.6276,0.4816,0.84,0.935,0.8842,0.809,0.616
+"Baseline: Std tokenizer, TF-IDF",0.1265,0.2262,0.1481,0.2475,0.46,0.3564,0.286,0.1874
+Best text pipeline: Attr|NoStem|Stop|BM25,0.176,0.2946,0.2025,0.37,0.6625,0.5013,0.408,0.2649
++ date filter + recency prior,0.2565,0.4105,0.2904,0.515,0.7975,0.6412,0.5465,0.3983
+Learning-to-rank (trained on main collection only),0.361,0.5476,0.4008,0.88,0.9425,0.9104,0.7717,0.5494

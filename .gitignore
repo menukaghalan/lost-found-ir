@@ -9,3 +9,4 @@ webapp/uploads/
 .DS_Store
 results_quick/
 figures_quick/
+_site/

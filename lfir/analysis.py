@@ -9,7 +9,8 @@ AttributeAwareTokenizer  : domain-specific tokeniser built by examining the lost
        attribute tokens alongside the surface words:
            "dark laptop bag" -> dark laptop bag + COLOR_black COLOR_navy TYPE_backpack
            "Waldo Library"   -> waldo library   + LOC_waldo
-    3. parses dates in any common format into DATE_yyyymmdd and removes the raw numbers / month names
+    3. parses dates in any common format into DATE_yyyymmdd and removes the raw numbers / month names; a date
+       written without a year gets the year closest to the report's own date (resolve_date)
     4. corrects single-character typos (edit distance 1) against the lexicon vocabulary
 Attribute tokens are upper-case and are never stemmed or stop-worded.
 
@@ -35,7 +36,7 @@ but by can could did do does doing down during each few for from further had has
 herself him himself his how i if in into is it its itself just me more most my myself no nor not of off on once
 only or other our ours out over own same she should so some such than that the their theirs them themselves then
 there these they this those through to too under until up very was we were what when where which while who whom
-why will with would you your yours yourself yourselves please think around near left lost found found last seen
+why will with would you your yours yourself yourselves please think around near left lost found last seen
 help looks like says was were also its it's i'm
 """.split())
 
@@ -111,27 +112,49 @@ MONTHS = {m: i + 1 for i, m in enumerate(
 MONTHS.update({m[:3]: v for m, v in list(MONTHS.items())})
 MONTHS["sept"] = 9
 WEEKDAYS = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
-YEAR = 2026
 
-_DATE_NUM = re.compile(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{2,4}))?\b")
-_DATE_TXT = re.compile(r"\b(" + "|".join(sorted(MONTHS, key=len, reverse=True)) + r")\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b")
+_DATE_NUM = re.compile(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{4}|\d{2}))?\b")
+_DATE_TXT = re.compile(r"\b(" + "|".join(sorted(MONTHS, key=len, reverse=True)) + r")\.?\s+(\d{1,2})(?:st|nd|rd|th)?"
+                       r"(?:,?\s+(\d{4}))?\b")
 
 
-def extract_dates(text):
-    """Return (list of date objects, text with the date expressions removed)."""
+def _as_date(ref):
+    if ref is None:
+        return date.today()
+    return date.fromisoformat(ref) if isinstance(ref, str) else ref
+
+
+def resolve_date(month, day, year=None, ref=None):
+    """A date from its parts, or None if it doesn't exist.  A written year is kept (two digits mean 20xx).
+    Without one, the year is the one that puts the date closest to `ref`, the date the report was filed or the
+    event it describes (default: today), so "12/28" written on 3 Jan 2027 means 28 Dec 2026."""
+    try:
+        if year is not None:
+            return date(year + 2000 if year < 100 else year, month, day)
+        ref = _as_date(ref)
+        cands = []
+        for y in (ref.year - 1, ref.year, ref.year + 1):
+            try:
+                cands.append(date(y, month, day))
+            except ValueError:                       # 29 Feb in a non-leap year
+                pass
+        return min(cands, key=lambda d: (abs((d - ref).days), d)) if cands else None
+    except ValueError:
+        return None
+
+
+def extract_dates(text, ref=None):
+    """Return (list of date objects, text with the date expressions removed).
+    `ref` (date or ISO string) resolves dates written without a year; see resolve_date."""
     found = []
+    def add(d):
+        if d is not None:
+            found.append(d)
     def num(m):
-        mo, d = int(m.group(1)), int(m.group(2))
-        try:
-            found.append(date(YEAR, mo, d))
-        except ValueError:
-            pass
+        add(resolve_date(int(m.group(1)), int(m.group(2)), int(m.group(3)) if m.group(3) else None, ref))
         return " "
     def txt(m):
-        try:
-            found.append(date(YEAR, MONTHS[m.group(1)], int(m.group(2))))
-        except ValueError:
-            pass
+        add(resolve_date(MONTHS[m.group(1)], int(m.group(2)), int(m.group(3)) if m.group(3) else None, ref))
         return " "
     t = _DATE_NUM.sub(num, text)
     t = _DATE_TXT.sub(txt, t)
@@ -160,7 +183,7 @@ def _edit1(a, b):
 
 class StandardTokenizer:
     name = "standard"
-    def tokenize(self, text):
+    def tokenize(self, text, ref=None):
         return re.findall(r"[a-z0-9]+", text.lower())
 
 
@@ -181,9 +204,10 @@ class AttributeAwareTokenizer:
         self._cache[w] = cand[0] if len(cand) == 1 else w
         return self._cache[w]
 
-    def tokenize(self, text):
+    def tokenize(self, text, ref=None):
+        """ref: the report's own date, used to give a year to dates written without one."""
         t = text.lower()
-        dates, t = extract_dates(t)
+        dates, t = extract_dates(t, ref)
         t = re.sub(r"(?<=[a-z])-(?=[a-z0-9])", "", t)        # ray-ban -> rayban, ti-84 -> ti84, off-white -> offwhite
         t = t.replace("offwhite", "off white").replace("'", "")
         words = [self._correct(w) for w in re.findall(r"[a-z0-9]+", t)]
@@ -206,8 +230,8 @@ class AttributeAwareTokenizer:
             out.extend(f"DATE_{d:%Y%m%d}" for d in dates)
         return out
 
-    def dates(self, text):
-        return extract_dates(text.lower())[0]
+    def dates(self, text, ref=None):
+        return extract_dates(text.lower(), ref)[0]
 
 
 def is_attr(tok):
@@ -234,7 +258,7 @@ class CharNgramTokenizer:
     def __init__(self, n=3):
         self.n = n
 
-    def tokenize(self, text):
+    def tokenize(self, text, ref=None):
         return re.findall(r"[a-z0-9]+", text.lower())
 
     def post(self, words):
@@ -263,13 +287,14 @@ TOKENIZERS = {"standard": StandardTokenizer, "char3": CharNgramTokenizer, "attri
 _ATTR = AttributeAwareTokenizer()
 
 
-def attributes(text):
+def attributes(text, ref=None):
     """Structured view of a free-text report: {'TYPE': {...}, 'COLOR': {...}, 'BRAND': {...}, 'LOC': {...},
-    'DATE': [date, ...]}.  Used for soft matching, LTR features and match explanations."""
+    'DATE': [date, ...]}.  Used for soft matching, LTR features and match explanations.
+    ref: the report's own date, used to give a year to dates written without one."""
     out = {"TYPE": set(), "COLOR": set(), "BRAND": set(), "LOC": set()}
-    for t in _ATTR.tokenize(text):
+    for t in _ATTR.tokenize(text, ref):
         if is_attr(t) and not t.startswith("DATE_"):
             field, val = t.split("_", 1)
             out[field].add(val)
-    out["DATE"] = extract_dates(text.lower())[0]
+    out["DATE"] = extract_dates(text.lower(), ref)[0]
     return out

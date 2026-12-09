@@ -130,7 +130,8 @@ def seed(con):
     fid = {}
     for f in found:
         cur = con.execute("INSERT INTO items(kind,description,event_date,dropoff,source,created_at) "
-                          "VALUES ('found',?,?,?,'seed',?)", (f["text"], sd(f["date"]), DESKS[zlib.crc32(f["docno"].encode()) % 5], ts))
+                          "VALUES ('found',?,?,?,'seed',?)",
+                          (f["text"], sd(f["date"]), f.get("held_at") or DESKS[zlib.crc32(f["docno"].encode()) % len(DESKS)], ts))
         fid[f["docno"]] = (cur.lastrowid, f["owner_qid"])
     lid = {}
     for q in lost:

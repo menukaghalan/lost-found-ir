@@ -21,7 +21,7 @@ query = " ".join(sys.argv[1:]) or input("Describe the lost item: ")
 dates = extract_dates(query.lower())[0]
 qdate = dates[0].isoformat() if dates else max(d["date"] for d in docs)
 by_id = {d["docno"]: d for d in docs}
-print(f"\nTokens: {' '.join(m.attr.terms(query))}\nLost on: {qdate}\n")
+print(f"\nTokens: {' '.join(m.attr.terms(query, qdate))}\nLost on: {qdate}\n")
 for i, r in enumerate(m.rank(query, qdate, k=5), 1):
     print(f"{i}. [{100 * r['confidence']:3.0f}%] {r['docno']} ({by_id[r['docno']]['date']}) {by_id[r['docno']]['text']}")
     print("      " + " | ".join(f"{'✓' if s == 'ok' else '≈' if s == 'partial' else '✕'} {f}: {v}"

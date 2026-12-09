@@ -62,4 +62,4 @@ CATEGORIES = {"backpack": "Backpack / bag", "laptop": "Laptop", "phone": "Phone"
               "charger": "Charger / cable", "tablet": "Tablet / iPad", "watch": "Watch", "gloves": "Gloves"}
 COLORS = ["black", "navy", "blue", "gray", "silver", "red", "green", "white", "brown", "pink", "purple", "yellow"]
 DESKS = ["Bernhard Center info desk", "Waldo circulation desk", "Floyd Hall main office", "WMU Public Safety",
-         "SRC front desk"]
+         "SRC front desk", "Building custodian"]

@@ -37,8 +37,23 @@ def test_typo_correction_and_protected_words():
 
 
 def test_dates_parsed_in_many_formats():
-    for s in ("10/03", "Oct 3", "October 3rd", "10/3/2026", "Saturday Oct 3"):
-        assert extract_dates(s.lower())[0] == [date(2026, 10, 3)], s
+    for s in ("10/03", "Oct 3", "October 3rd", "10/3/2026", "Saturday Oct 3", "Oct 3, 2026"):
+        assert extract_dates(s.lower(), ref=date(2026, 10, 5))[0] == [date(2026, 10, 3)], s
+
+
+def test_date_year_comes_from_the_text_or_the_report_date():
+    # a written year wins, two-digit years are 20xx
+    for s in ("11/17/2025", "11/17/25", "Nov 17 2025", "November 17, 2025"):
+        assert extract_dates(s.lower(), ref=date(2026, 12, 1))[0] == [date(2025, 11, 17)], s
+    # no year: the occurrence closest to the report's own date, across New Year in both directions
+    assert extract_dates("lost on 12/28", ref=date(2027, 1, 3))[0] == [date(2026, 12, 28)]
+    assert extract_dates("found jan 2", ref=date(2026, 12, 30))[0] == [date(2027, 1, 2)]
+    assert extract_dates("lost 2/29", ref=date(2027, 3, 1))[0] == [date(2028, 2, 29)]   # the only 29 Feb in reach
+    assert extract_dates("13/45 and 2/30")[0] == []                                    # not dates
+    # the tokenizer and the index use the document's own date
+    assert "DATE_20261228" in AttributeAwareTokenizer().tokenize("black bag, 12/28", ref="2027-01-02")
+    idx = Index([dict(docno="X", date="2027-01-02", text="black bag found Dec 31")], "attribute")
+    assert "DATE_20261231" in idx.doc_tf[0]
 
 
 def test_char_ngrams():
@@ -115,3 +130,33 @@ def test_data_generator_is_portable_and_reproduces_committed_collection(tmp_path
         new = list(csv.reader(open(tmp_path / name, newline="")))
         old = list(csv.reader(open(os.path.join(root, "data", name), newline="")))
         assert new == old, name
+
+
+def test_generated_finder_text_has_no_dropoff_desk(tmp_path):
+    """The desk an item is held at is metadata: in the text, 'Waldo circulation desk' or 'WMU Public Safety' would be
+    read as the place it was found or as a brand."""
+    import csv, sys, os
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
+    import data_gen
+    data_gen.generate(str(tmp_path), seed=3)
+    rows = list(csv.DictReader(open(tmp_path / "found_items.csv")))
+    assert rows and all(r["held_at"] in data_gen.DESKS for r in rows)
+    assert not any("dropped off" in r["text"].lower() or "circulation desk" in r["text"].lower() for r in rows)
+    assert not any(d.lower() in r["text"].lower() for r in rows for d in data_gen.DESKS)
+
+
+def test_lgbm_lite_matches_lightgbm():
+    """The NumPy model reader used by the browser demo must agree with LightGBM on the shipped model."""
+    import os
+    import numpy as np
+    import pytest
+    from lfir.lgbm_lite import Booster
+    from lfir.ranker import FEATURES
+    lgb = pytest.importorskip("lightgbm")
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models", "ranker.txt")
+    rng = np.random.default_rng(0)
+    X = rng.uniform(0, 1, (500, len(FEATURES)))
+    X[:, FEATURES.index("bm25_attr")] *= 50
+    X[:, FEATURES.index("date_gap")] = rng.integers(-30, 31, 500)
+    X[rng.uniform(size=X.shape) < 0.3] = 0.0
+    assert np.allclose(Booster(model_file=path).predict(X), lgb.Booster(model_file=path).predict(X), atol=1e-9)

@@ -61,12 +61,12 @@ class Matcher:
         self.docs = {d["docno"]: d for d in docs}
         self.attr = Index(docs, "attribute", stop=True, stem=True)
         self.char = Index(docs, "char3", stop=True, stem=False)
-        self.doc_attrs = {d["docno"]: attributes(d["text"]) for d in docs}
+        self.doc_attrs = {d["docno"]: attributes(d["text"], d["date"]) for d in docs}
         self.k_attr, self.k_char = k_attr, k_char
         self.model = None
         if model_path and os.path.exists(model_path):
-            import lightgbm as lgb
-            self.model = lgb.Booster(model_file=model_path)
+            from .lgbm_lite import load       # lightgbm if installed, else a NumPy reader of the same file
+            self.model = load(model_path)
 
     def __len__(self):
         return len(self.docs)
@@ -76,23 +76,23 @@ class Matcher:
         """Return (docnos, feature matrix, query attributes) for the candidate pool of one query."""
         from datetime import date as _d
         qdate = _d.fromisoformat(qdate) if isinstance(qdate, str) else qdate
-        a_hits = self.attr.search(query, "bm25", k=self.k_attr)
-        c_hits = self.char.search(query, "bm25", k=self.k_char)
+        a_hits = self.attr.search(query, "bm25", k=self.k_attr, query_date=qdate)
+        c_hits = self.char.search(query, "bm25", k=self.k_char, query_date=qdate)
         pool = list(dict.fromkeys([d for d, _ in a_hits] + [d for d, _ in c_hits]))
         if not pool:
-            return [], np.zeros((0, len(FEATURES))), attributes(query)
+            return [], np.zeros((0, len(FEATURES))), attributes(query, qdate)
         a_s, c_s = dict(a_hits), dict(c_hits)
         a_rank = {d: r for r, (d, _) in enumerate(a_hits, 1)}
         c_rank = {d: r for r, (d, _) in enumerate(c_hits, 1)}
         # exact scores for pool members that fell outside one of the top-k lists
-        qa_w, qc_w = self.attr.query_weights(query), self.char.query_weights(query)
+        qa_w, qc_w = self.attr.query_weights(query, ref=qdate), self.char.query_weights(query, ref=qdate)
         full_a = self.attr.score_weights(qa_w, "bm25")
         full_c = self.char.score_weights(qc_w, "bm25")
         full_t = self.attr.score_weights(qa_w, "tfidf")
         a_max = max(full_a.values(), default=1.0) or 1.0
         c_max = max(full_c.values(), default=1.0) or 1.0
-        qa = attributes(query)
-        qlen = len(self.attr.terms(query))
+        qa = attributes(query, qdate)
+        qlen = len(self.attr.terms(query, qdate))
         rows = []
         for d in pool:
             ai, ci = self.attr.pos[d], self.char.pos[d]

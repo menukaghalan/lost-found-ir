@@ -113,3 +113,11 @@ def test_api(client):
     assert client.get("/api/match?q=bag&date=nope").status_code == 400
     h = client.get("/api/health").get_json()
     assert h["ok"] and h["model_loaded"] and h["indexed_found"] > 1000
+
+
+def test_seeded_items_are_held_where_the_data_says(app_module):
+    import csv, os, sqlite3
+    held = {r["text"]: r["held_at"] for r in csv.DictReader(open(os.path.join(app_module.ROOT, "data", "found_items.csv")))}
+    con = sqlite3.connect(os.environ["LF_DB"])
+    rows = con.execute("SELECT description, dropoff FROM items WHERE kind='found' AND source='seed'").fetchall()
+    assert rows and all(dropoff == held[desc] for desc, dropoff in rows)

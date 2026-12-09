@@ -13,13 +13,22 @@ model, and wraps it in a working web app with private tracking links, claims, au
 
 | | Success@5 | MRR | NDCG@5 |
 |---|---|---|---|
-| Baseline (standard tokenizer, TF-IDF) | 43% | 0.312 | 0.256 |
-| Attribute-aware tokenizer + BM25 | 63% | 0.479 | 0.398 |
-| + date filter and recency prior | 78% | 0.608 | 0.538 |
-| **Learning-to-rank (LightGBM, 5-fold CV)** | **95%** | **0.892** | **0.812** |
-| Learning-to-rank on a **held-out collection** it never trained on | 94% | 0.884 | 0.809 |
+| Baseline (standard tokenizer, TF-IDF) | 45.5% | 0.320 | 0.268 |
+| Attribute-aware tokenizer + BM25 | 63.5% | 0.482 | 0.403 |
+| + date filter and recency prior | 77.8% | 0.631 | 0.553 |
+| **Learning-to-rank (LightGBM, 5-fold CV)** | **94.0%** | **0.891** | **0.776** |
+| Learning-to-rank on a **held-out collection** it never trained on | 94.3% | 0.910 | 0.772 |
 
 *Success@5: the owner's item is among the top 5 results. 400 labelled lost reports, 2,000 found items.*
+
+**Try it in your browser:** [live matching demo](https://menukaghalan.github.io/lost-found-ir/demo/) · [presentation slides](https://menukaghalan.github.io/lost-found-ir/) (GitHub Pages,
+no server: the matcher runs in the page, see [section 9](#github-pages-demo-static)).
+
+> **Changed on 2026-12-09:** the numbers above are from the corrected collection. Earlier versions put the desk an
+> item was handed in at ("Dropped off at Waldo circulation desk") inside the finder's text, where the tokenizer read it
+> as the place the item was found or as a brand (34% of found items got a wrong place, 11% a wrong brand). The desk
+> is now a separate `held_at` field. Dates written without a year also no longer assume 2026. See
+> [section 5](#5-the-data).
 
 ---
 
@@ -33,7 +42,7 @@ model, and wraps it in a working web app with private tracking links, claims, au
 6. [Experiments and results](#6-experiments-and-results)
 7. [Run it locally](#7-run-it-locally)
 8. [Live demo script](#8-live-demo-script-5-minutes) (for presenting)
-9. [Deploy it](#9-deploy-it)
+9. [Deploy it](#9-deploy-it) (Render, Docker, and the static GitHub Pages demo)
 10. [API](#10-api) · [Configuration](#11-configuration) · [Project layout](#12-project-layout) · [Limitations](#13-limitations-honestly)
 
 ---
@@ -50,8 +59,8 @@ by two different people who have never met**.
 | "**Hydro Flask**" | "hydroflask", "hydro flsk" | brand spelled differently or misspelled |
 | "lost on **11/17**" | "found **Nov 18**" | dates in any format; a found item can't predate the loss |
 
-A plain search engine (standard tokenizer + TF-IDF) puts the right item in the top 5 only **43%** of the time.
-This project gets that to **95%** and explains *why* each match was suggested.
+A plain search engine (standard tokenizer + TF-IDF) puts the right item in the top 5 only **45.5%** of the time.
+This project gets that to **94%** and explains *why* each match was suggested.
 
 ---
 
@@ -100,18 +109,22 @@ finder photos are staff-only, and a claim must include a detail that is *not* in
 
 1. **Analyse: attribute-aware tokenizer** (`lfir/analysis.py`). A longest-match phrase detector over a campus
    lexicon adds canonical tokens next to the words: `"dark laptop bag"` → `COLOR_black COLOR_navy TYPE_backpack`,
-   `"CEAS"` → `LOC_floyd`. It parses dates in any format (`11/17`, `Nov 17`, `Monday Nov 17`) and fixes one-letter
+   `"CEAS"` → `LOC_floyd`. It parses dates in any format (`11/17`, `Nov 17`, `Monday Nov 17`, `11/17/25`); a date
+   without a year gets the year that puts it closest to the report's own date, so "12/28" written on 3 January means
+   last December. It also fixes one-letter
    typos (`bakpack` → `backpack`, `bottel` → `bottle`), with a protected list so real words aren't "corrected"
    (`patch` must not become `watch`). Stopword removal and Porter stemming are applied on top.
 2. **Retrieve for recall** (`lfir/engine.py`). An inverted index with TF / TF-IDF / BM25 / RM3. Two indexes are
    searched: BM25 over the attribute-aware tokens (top 50) **∪** BM25 over character 3-grams (top 20), which catches
-   spellings the lexicon has never seen. About 95% of true matches survive this stage.
+   spellings the lexicon has never seen. About 94% of true matches survive this stage.
 3. **Campus knowledge** (`lfir/campus.py`). Which buildings are next to each other (an item lost in Waldo is often
    turned in at Sangren), which colours people confuse (black/navy, gray/silver), and the drop-off desks.
 4. **Re-rank for precision** (`lfir/ranker.py`). A LightGBM model scores each candidate with **25 features**:
    lexical scores and ranks from both indexes; exact / similar / conflicting item type, colour, brand and place;
    building adjacency; the date gap (a found date before the loss date is impossible); and lengths. Its output,
-   P(true match), is the **confidence %** shown in the app.
+   P(true match), is the **confidence %** shown in the app. Where the `lightgbm` package can't load (the browser
+   demo, or macOS without OpenMP), `lfir/lgbm_lite.py` evaluates the same model file with NumPy and gives the same
+   predictions.
 5. **Explain.** The same features become the human-readable reasons chips (✓ / ≈ / ✕), so staff and owners can see
    *why* a match was suggested instead of trusting a black box.
 
@@ -127,9 +140,9 @@ semester (seed 42):
 
 | File | Contents |
 |---|---|
-| `data/found_items.csv` | **2,000 found items**: the document collection (400 true matches + 1,600 distractors) |
+| `data/found_items.csv` | **2,000 found items**: the document collection (400 true matches + 1,600 distractors). `held_at` (the desk holding the item) is a separate column, not part of the text |
 | `data/lost_reports.csv` | **400 lost reports**: the queries, each with exactly one true match |
-| `data/qrels.csv` | **1,418 graded judgements**: 2 = the exact item, 1 = plausible (same type + colour family, found −1…+5 days from the loss), 0 = everything else |
+| `data/qrels.csv` | **1,453 graded judgements**: 2 = the exact item, 1 = plausible (same type + colour family, found −1…+5 days from the loss), 0 = everything else |
 | `data/heldout/` | a second collection generated with a different seed, never used for training |
 | `data/trec/` | the same data in TREC format (topics, qrels, docs) so it can be loaded into Terrier / PyTerrier |
 
@@ -137,6 +150,14 @@ The generator simulates the real vocabulary gap: owners know the brand, exact co
 lost it; finders use generic words ("dark bag"), skip or misspell brands, record a nearby building, and make
 typos. To keep the evaluation honest, the tokenizer lexicon was written separately and **deliberately misses** some
 generator vocabulary (`knapsack`, `billfold`, `TNF`, `blk`, `parka`, `spectacles`, …).
+
+**Correction (2026-12-09).** Until this date the generator ended 60% of finder texts with "Dropped off at <desk>.".
+Desk names contain building and brand words ("Waldo circulation desk", "SRC front desk", "WMU Public Safety"), so the
+attribute tokenizer tagged 684 of 2,000 found items with a place where they were *not* found and 216 with the WMU
+brand, and the web app's seeded "held at" desk often contradicted the text. The desk is now the `held_at` column
+(the app stores it as `items.dropoff`), both collections were regenerated with the same seeds, and every experiment
+was re-run. Results moved by a few points (LTR Success@5 95% → 94%, NDCG@5 0.812 → 0.776); no conclusion changed
+except that the best text configuration is now *without* stemming (a 0.004 NDCG@5 difference, not significant).
 
 ---
 
@@ -146,16 +167,16 @@ generator vocabulary (`knapsack`, `billfold`, `TNF`, `blk`, `parka`, `spectacles
 
 | # | Experiment | Finding |
 |---|---|---|
-| E1 | 3 tokenizers × stemming × stopwords × TF / TF-IDF / BM25 = **36 configs** | Attribute-aware + stemming + stopwords + BM25 is best |
-| E2 | Main effects + paired randomization tests | Tokenizer matters most (+0.10 NDCG@5, p < 0.001). BM25 > TF-IDF (p < 0.001). Stopword removal helps (p = 0.003). **Stemming doesn't matter** (p = 0.24): reports are short and noun-heavy |
-| E2b | **Date-token ablation:** attribute tokenizer with its `DATE_yyyymmdd` token withheld | About half of the tokenizer gain is date normalisation, not vocabulary: standard 0.295 → vocabulary only 0.344 → with DATE token 0.398 NDCG@5 (each step p < 0.001) |
+| E1 | 3 tokenizers × stemming × stopwords × TF / TF-IDF / BM25 = **36 configs** | Attribute-aware + stopwords + BM25 is best (0.403 NDCG@5 without stemming, 0.400 with) |
+| E2 | Main effects + paired randomization tests | Tokenizer matters most (+0.10 NDCG@5, p < 0.001). BM25 > TF-IDF (p < 0.001). Stopword removal helps (+0.03 NDCG@5, p < 0.001). **Stemming doesn't matter** (p = 0.24): reports are short and noun-heavy |
+| E2b | **Date-token ablation:** attribute tokenizer with its `DATE_yyyymmdd` token withheld | About half of the tokenizer gain is date normalisation, not vocabulary: standard 0.303 → vocabulary only 0.345 → with DATE token 0.403 NDCG@5 (each step p < 0.001) |
 | E3 | BM25 k1 / b sweep | Flat: robust to tuning |
-| E4 | RM3 query expansion, TYPE field boosting | **Both hurt** (RM3 −0.05 NDCG@5, p < 0.001): feedback documents are mostly *other people's* similar items |
-| E5 | Date filter + recency prior | +0.14 NDCG@5: the single biggest hand-built gain |
-| E6 | Learning-to-rank: logistic regression, LambdaMART, LightGBM binary; feature-group ablation | LTR +0.27 NDCG@5 over the best hand-tuned system. Date and attribute-conflict features matter most; char n-gram features add nothing on top |
-| E6b | **Hand-rule baseline:** same candidates, no training: fewest attribute conflicts, then closest date | 94% Success@5, MRR 0.818, NDCG@5 0.725. LTR is not significantly better on Success@5 (95%, p = 0.12); its real gain is ordering inside the top 5 (MRR +0.07, NDCG@5 +0.09, p < 0.001). Most of the jump from 78% to 95% is the generator's own date and attribute rules, which any re-ranker can read off |
-| E7 | Re-evaluate on a **held-out collection** generated with a different seed | LTR keeps its gains (94% Success@5), so it isn't memorising the training set (but see Limitations: same generator) |
-| E8 | **Terrier cross-check** (`scripts/pyterrier_check.py`, optional): the 12 standard-tokenizer configs run through Terrier 5.11 via PyTerrier | TF matches exactly (NDCG@5 0.1622 both); all 12 configs are within 0.03 NDCG@5 of our engine. Stemming and stopword conclusions agree. Terrier's TF_IDF (Robertson tf × idf) ties its BM25, so "BM25 > TF-IDF" holds for our cosine TF-IDF only |
+| E4 | RM3 query expansion, TYPE field boosting | **Both hurt** (RM3 −0.04 NDCG@5, p < 0.001): feedback documents are mostly *other people's* similar items |
+| E5 | Date filter + recency prior | +0.15 NDCG@5: the single biggest hand-built gain |
+| E6 | Learning-to-rank: logistic regression, LambdaMART, LightGBM binary; feature-group ablation | LTR +0.22 NDCG@5 over the best hand-tuned system. Date and attribute-conflict features matter most; char n-gram features add nothing on top |
+| E6b | **Hand-rule baseline:** same candidates, no training: fewest attribute conflicts, then closest date | 94% Success@5, MRR 0.849, NDCG@5 0.745. LTR is no better on Success@5 (also 94%, p = 1.0); its real gain is ordering inside the top 5 (MRR +0.04, NDCG@5 +0.03, p < 0.001). Most of the jump from 78% to 94% is the generator's own date and attribute rules, which any re-ranker can read off |
+| E7 | Re-evaluate on a **held-out collection** generated with a different seed | LTR keeps its gains (94.3% Success@5), so it isn't memorising the training set (but see Limitations: same generator) |
+| E8 | **Terrier cross-check** (`scripts/pyterrier_check.py`, optional): the 12 standard-tokenizer configs run through Terrier 5.11 via PyTerrier | TF matches exactly (NDCG@5 0.1622 both); all 12 configs are within 0.03 NDCG@5 of our engine. Stemming and stopword conclusions agree. Terrier's TF_IDF (Robertson tf × idf) ties its BM25, so "BM25 > TF-IDF" holds for our cosine TF-IDF only. **Not yet re-run on the corrected collection** (needs Java): `results/e8_pyterrier_check.csv` is from the previous version |
 
 **Metrics:** P@5, R@5, F1@5 and MAP (relevant = true match or plausible candidate); Success@k and MRR (true match
 only); NDCG@5 (graded: 2 = true match, 1 = plausible). Significance uses paired randomization tests over queries.
@@ -176,8 +197,9 @@ pip install -r requirements.txt
 python webapp/app.py                  # http://127.0.0.1:5000   staff PIN: bronco
 ```
 
-> **macOS:** LightGBM needs the OpenMP runtime. Run `brew install libomp` once, otherwise the app can't load the
-> model (`Library not loaded: @rpath/libomp.dylib`). Linux and the Docker image already include it.
+> **macOS:** LightGBM needs the OpenMP runtime: run `brew install libomp` once. Without it, `import lightgbm` fails
+> (`Library not loaded: @rpath/libomp.dylib`); the app and CLI still work because they fall back to
+> `lfir/lgbm_lite.py`, but `run_experiments.py` needs the real package to train.
 
 The first start seeds a demo database: 2,000 found items, 400 lost reports, 70 already reunited and 6 pending claims,
 with dates shifted to end today. To start empty, set `LF_SEED=0`. To reset, delete `webapp/lostfound.db`.
@@ -185,7 +207,8 @@ with dates shifted to end today. To start empty, set `LF_SEED=0`. To reset, dele
 ```bash
 python scripts/search.py "lost my black jansport backpack at waldo library on 10/03"   # CLI demo
 python scripts/run_experiments.py      # all experiments + retrains models/ranker.txt
-pytest -q                              # 24 unit + end-to-end tests
+pytest -q                              # 28 unit + end-to-end tests
+python scripts/build_pages.py          # build the static GitHub Pages demo into _site/demo/
 pip install python-terrier && python scripts/pyterrier_check.py   # optional E8, needs Java 11+
 ```
 
@@ -254,6 +277,36 @@ Fly.io, Railway, or any VM).
 
 ---
 
+### GitHub Pages demo (static)
+
+GitHub Pages only serves static files, so it can't run the Flask app. It hosts two things from the `gh-pages` branch:
+
+| URL | What |
+|---|---|
+| [https://menukaghalan.github.io/lost-found-ir/](https://menukaghalan.github.io/lost-found-ir/) | the presentation slides (reveal.js) |
+| [https://menukaghalan.github.io/lost-found-ir/demo/](https://menukaghalan.github.io/lost-found-ir/demo/) | **live matching demo**: type a lost (or found) item and get the ranked matches, confidence and reasons |
+
+The demo runs the real `lfir` code in the browser with [Pyodide](https://pyodide.org) (Python compiled to
+WebAssembly): the same tokenizer, BM25 indexes and trained `models/ranker.txt`, evaluated by `lfir/lgbm_lite.py`
+because LightGBM has no Pyodide build. Rankings and confidences are identical to the Python app. It searches the
+**held-out collection**, since the shipped model was trained on every main-collection report; example buttons and
+"Random labelled report" highlight the true match. It loads in about 5 seconds, then matches in about 0.1 s, and
+nothing typed leaves the browser. Claims, alerts, photos and the staff dashboard need the server (Render/Docker above).
+
+**Rebuild and publish** after changing `lfir/`, the data, the model or `pages/demo/`:
+
+```bash
+python scripts/build_pages.py _site/demo                     # index.html + app.zip (~280 KB)
+git worktree add ../lf-pages gh-pages
+rm -rf ../lf-pages/demo && cp -r _site/demo ../lf-pages/demo
+cd ../lf-pages && git add demo && git commit -m "Update demo" && git push origin gh-pages
+cd - && git worktree remove ../lf-pages
+```
+
+**Switching Pages on** (once, by a repo admin): *Settings → Pages → Build and deployment → Deploy from a branch →
+`gh-pages` / `(root)`*. GitHub serves Pages from a **private** repository only on a paid plan (Pro, Team or
+Enterprise); on the free plan the repository has to be public. The site itself is always public.
+
 ## 10. API
 
 ```
@@ -285,8 +338,11 @@ lfir/                 the IR library
   engine.py           inverted index, TF, TF-IDF, BM25, RM3, temporal re-ranking
   campus.py           buildings, adjacency, colour similarity
   ranker.py           candidate generation + LightGBM re-ranker + explanations
+  lgbm_lite.py        NumPy evaluator for the saved LightGBM model (browser demo, no-OpenMP fallback)
   metrics.py          P@k, R@k, F1, Success@k, MRR, DCG/NDCG, MAP, randomization test
-scripts/              data_gen.py, run_experiments.py, search.py, pyterrier_check.py (optional Terrier cross-check)
+scripts/              data_gen.py, run_experiments.py, search.py, pyterrier_check.py (optional Terrier cross-check),
+                      build_pages.py (static demo)
+pages/demo/           the GitHub Pages demo: index.html + demo.py (Pyodide glue)
 webapp/               Flask app + templates
 models/               ranker.txt (trained model) + model_card.json
 data/                 generated collection (+ data/heldout, + TREC-format export for Terrier/PyTerrier)

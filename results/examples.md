@@ -1,29 +1,29 @@
 # Worked examples: where learning-to-rank fixed the text pipeline
 
-## L133
-**Lost:** I think I left my black wallet in the hallway of Sangren around October 10. It's a Fossil (driver license inside).
+## L080
+**Lost:** Black earbuds lost Saturday Nov 7 near Rood Hall. Brand JBL. In a charging case.
 
-**True match F0013:** Picked up blk purse near Sangren Hall on 10/11. Dropped off at building custodian.
+**True match F0456:** Found a dark earbud case in Sangren on Mondy Nov 9.
 
-MRR text pipeline 0.02 -> LTR 1.00
+MRR text pipeline 0.01 -> LTR 1.00
 
-## L064
-**Lost:** I think I left my tan prescription glasses in a study room of bus around Thursday Oct 1. It's a Ray-Ban (round frames).
+## L056
+**Lost:** I think I left my gold car keys in a classroom of Miller Auditorium around Thursday Oct 1. It's a Chevy (on a WMU lanyard).
 
-**True match F0811:** Turned in: brown glasses, Bernhard food court on 10/6/2026. Dropped off at Floyd Hall main office.
-
-MRR text pipeline 0.02 -> LTR 1.00
-
-## L082
-**Lost:** Missing white Anker phone charger, last seen engineering college (a lecture hall) on Thursday Oct 8. Identifying detail: USB-C.
-
-**True match F1421:** Found a off-white charging cable in Parkview campus on October 9.
+**True match F0315:** Turned in: yellow key fob, Miller on Tuesday Oct 6.
 
 MRR text pipeline 0.02 -> LTR 1.00
 
-## L060
-**Lost:** Missing light blue Texas Instruments calculator, last seen the auditorium (the restroom) on 10/27/2026. Identifying detail: TI-84 Plus.
+## L131
+**Lost:** Maroon wallet lost Wednesday Nov 11 near Bernhard Center. Brand Michael Kors. Bronco card inside.
 
-**True match F1814:** Turned in: teal scientific calculator, Miller Auditorium on 10/30/2026. Dropped off at Floyd Hall main office.
+**True match F1392:** A red purse was left in a study room at Bernhard food court on Nov 14.
+
+MRR text pipeline 0.02 -> LTR 1.00
+
+## L135
+**Lost:** Please help! Lost a tablet - piink, Apple brand - somewhere around Wood on 10/15. Folio cover.
+
+**True match F0245:** Found a rose tablet in education building on 10/17/2026.
 
 MRR text pipeline 0.02 -> LTR 1.00
