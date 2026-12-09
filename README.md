@@ -1,4 +1,6 @@
-# Bronco Lost & Found — presentation
+# Bronco Lost & Found — presentation and live demo
+
+**Slides:** https://raresanju.github.io/bronco-lost-found/ · **Live matching demo:** https://raresanju.github.io/bronco-lost-found/demo/
 
 Static build of the CS 6821 final-presentation deck, served with GitHub Pages.
 
