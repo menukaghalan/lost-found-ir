@@ -193,9 +193,14 @@ only); NDCG@5 (graded: 2 = true match, 1 = plausible). Significance uses paired 
 ## 7. Run it locally
 
 ```bash
+python3.10 -m venv .venv && source .venv/bin/activate     # any Python 3.10-3.12 (what CI tests)
 pip install -r requirements.txt
 python webapp/app.py                  # http://127.0.0.1:5000   staff PIN: bronco
 ```
+
+> **macOS port clash:** the AirPlay Receiver (Control Center) also listens on port 5000, so `localhost:5000` can
+> show a 403 or a blank page. Run `PORT=5050 python webapp/app.py` and open http://127.0.0.1:5050, or turn off
+> *System Settings → General → AirDrop & Handoff → AirPlay Receiver*.
 
 > **macOS:** LightGBM needs the OpenMP runtime: run `brew install libomp` once. Without it, `import lightgbm` fails
 > (`Library not loaded: @rpath/libomp.dylib`); the app and CLI still work because they fall back to
