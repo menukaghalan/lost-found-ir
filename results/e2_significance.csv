@@ -1,0 +1,40 @@
+comparison,A,B,metric,mean_A,mean_B,diff,p_value
+tokenizer vs standard,Attr|NoStem|Stop|BM25,Std|NoStem|Stop|BM25,NDCG@5,0.4032,0.3033,0.0999,0.0002
+tokenizer vs standard,Attr|NoStem|Stop|BM25,Std|NoStem|Stop|BM25,MRR,0.4816,0.364,0.1175,0.0002
+tokenizer vs standard,Attr|NoStem|Stop|BM25,Std|NoStem|Stop|BM25,Success@5,0.635,0.4775,0.1575,0.0002
+tokenizer vs char3,Attr|NoStem|Stop|BM25,Char3|NoStem|Stop|BM25,NDCG@5,0.4032,0.2793,0.1239,0.0002
+tokenizer vs char3,Attr|NoStem|Stop|BM25,Char3|NoStem|Stop|BM25,MRR,0.4816,0.3364,0.1451,0.0002
+tokenizer vs char3,Attr|NoStem|Stop|BM25,Char3|NoStem|Stop|BM25,Success@5,0.635,0.4475,0.1875,0.0002
+stemming,Attr|NoStem|Stop|BM25,Attr|Stem|Stop|BM25,NDCG@5,0.4032,0.3995,0.0037,0.2448
+stemming,Attr|NoStem|Stop|BM25,Attr|Stem|Stop|BM25,MRR,0.4816,0.4782,0.0033,0.4827
+stemming,Attr|NoStem|Stop|BM25,Attr|Stem|Stop|BM25,Success@5,0.635,0.6275,0.0075,0.3747
+stopwords,Attr|NoStem|Stop|BM25,Attr|NoStem|NoStop|BM25,NDCG@5,0.4032,0.3754,0.0278,0.0002
+stopwords,Attr|NoStem|Stop|BM25,Attr|NoStem|NoStop|BM25,MRR,0.4816,0.4478,0.0337,0.0002
+stopwords,Attr|NoStem|Stop|BM25,Attr|NoStem|NoStop|BM25,Success@5,0.635,0.595,0.04,0.0056
+model vs TF,Attr|NoStem|Stop|BM25,Attr|NoStem|Stop|TF,NDCG@5,0.4032,0.3639,0.0393,0.0002
+model vs TF,Attr|NoStem|Stop|BM25,Attr|NoStem|Stop|TF,MRR,0.4816,0.4301,0.0515,0.0002
+model vs TF,Attr|NoStem|Stop|BM25,Attr|NoStem|Stop|TF,Success@5,0.635,0.5675,0.0675,0.0002
+model vs TF-IDF,Attr|NoStem|Stop|BM25,Attr|NoStem|Stop|TF-IDF,NDCG@5,0.4032,0.3663,0.0368,0.0002
+model vs TF-IDF,Attr|NoStem|Stop|BM25,Attr|NoStem|Stop|TF-IDF,MRR,0.4816,0.4404,0.0411,0.0002
+model vs TF-IDF,Attr|NoStem|Stop|BM25,Attr|NoStem|Stop|TF-IDF,Success@5,0.635,0.59,0.045,0.0036
+vocabulary only (no DATE token) vs standard,Attr no DATE,Std|NoStem|Stop|BM25,NDCG@5,0.3445,0.3033,0.0412,0.0004
+vocabulary only (no DATE token) vs standard,Attr no DATE,Std|NoStem|Stop|BM25,MRR,0.4113,0.364,0.0473,0.0004
+vocabulary only (no DATE token) vs standard,Attr no DATE,Std|NoStem|Stop|BM25,Success@5,0.5675,0.4775,0.09,0.0002
+DATE token,Attr|NoStem|Stop|BM25,Attr no DATE,NDCG@5,0.4032,0.3445,0.0586,0.0002
+DATE token,Attr|NoStem|Stop|BM25,Attr no DATE,MRR,0.4816,0.4113,0.0702,0.0002
+DATE token,Attr|NoStem|Stop|BM25,Attr no DATE,Success@5,0.635,0.5675,0.0675,0.0002
+RM3,RM3,Attr|NoStem|Stop|BM25,NDCG@5,0.3651,0.4032,-0.0381,0.0002
+RM3,RM3,Attr|NoStem|Stop|BM25,MRR,0.4306,0.4816,-0.051,0.0002
+RM3,RM3,Attr|NoStem|Stop|BM25,Success@5,0.5925,0.635,-0.0425,0.0018
+date prior,BM25+date,Attr|NoStem|Stop|BM25,NDCG@5,0.5533,0.4032,0.1502,0.0002
+date prior,BM25+date,Attr|NoStem|Stop|BM25,MRR,0.6309,0.4816,0.1493,0.0002
+date prior,BM25+date,Attr|NoStem|Stop|BM25,Success@5,0.7775,0.635,0.1425,0.0002
+LTR vs BM25+date,LTR (binary),BM25+date,NDCG@5,0.776,0.5533,0.2226,0.0002
+LTR vs BM25+date,LTR (binary),BM25+date,MRR,0.8906,0.6309,0.2598,0.0002
+LTR vs BM25+date,LTR (binary),BM25+date,Success@5,0.94,0.7775,0.1625,0.0002
+LTR vs baseline,LTR (binary),Std|NoStem|NoStop|TF-IDF,NDCG@5,0.776,0.2678,0.5081,0.0002
+LTR vs baseline,LTR (binary),Std|NoStem|NoStop|TF-IDF,MRR,0.8906,0.3198,0.5708,0.0002
+LTR vs baseline,LTR (binary),Std|NoStem|NoStop|TF-IDF,Success@5,0.94,0.455,0.485,0.0002
+LTR vs hand rule,LTR (binary),Hand rule,NDCG@5,0.776,0.7448,0.0312,0.0002
+LTR vs hand rule,LTR (binary),Hand rule,MRR,0.8906,0.8488,0.0418,0.0002
+LTR vs hand rule,LTR (binary),Hand rule,Success@5,0.94,0.94,0.0,1.0

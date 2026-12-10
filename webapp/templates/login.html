@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block body %}
+<div class="card" style="max-width:380px;margin:40px auto">
+  <h1 style="font-size:22px">Staff sign in</h1>
+  <p class="sub">Staff can review claims, see contact details and photos, and reunite items.</p>
+  {% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+  <form method="post">{{ csrf() }}<div class="field"><label for="pin">PIN</label><input type="password" id="pin" name="pin" autofocus></div>
+  <button class="btn">Sign in</button></form>
+</div>
+{% endblock %}

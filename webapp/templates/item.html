@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block body %}
+<div style="max-width:760px">
+<div class="card">
+  <span class="tag found">Found item #{{ item.id }}</span>
+  <span class="pill {{ item.status }}" style="margin-left:6px">{{ {'open':'Waiting for owner','matched':'Returned','closed':'Closed'}[item.status] }}</span>
+  <p style="font-size:19px;margin:10px 0 4px">{{ item.description }}</p>
+  <p class="meta">Found {{ item.event_date }}{% if item.building %} · {{ BUILDINGS[item.building] }}{% endif %} · held at <b>{{ item.dropoff }}</b></p>
+  {% if item.photo %}
+    {% if is_staff %}<img class="photo" src="{{ url_for('uploads', name=item.photo) }}" alt="Photo of found item">
+    {% else %}<p class="meta">📷 A photo is on file. Staff use it to verify claims.</p>{% endif %}
+  {% endif %}
+</div>
+{% if item.status == 'open' %}
+<p style="margin-top:18px">Is this yours? <a class="btn sm" href="{{ url_for('report_lost') }}">Report it as lost</a>
+<span class="meta">and you'll be able to claim it from your report page.</span></p>
+{% endif %}
+</div>
+{% endblock %}

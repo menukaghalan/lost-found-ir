@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_macros.html" import ring, reasons with context %}
+{% block body %}
+<div style="max-width:820px">
+<div class="card" style="border-color:#bfe3cf;background:#f6fcf8">
+  <h1 style="font-size:24px">Thanks for turning it in!</h1>
+  <p style="margin:6px 0 0">Found item #{{ item.id }} is logged as held at <b>{{ item.dropoff }}</b>.
+  {% if alerted %}We just alerted <b>{{ alerted }}</b> owner{{ 's' if alerted != 1 }} whose report strongly matches it.{% else %}No open report is a strong match yet. Owners who report it later will see it immediately.{% endif %}</p>
+</div>
+{% if matches %}
+<h2>Open lost reports that look like this item</h2>
+<div class="card">
+{% for c in matches %}
+  <div class="match">{{ ring(c.pct, c.strength) }}
+    <div><span class="pill {{ c.strength }}">{{ c.strength|capitalize }} match</span>
+      <div style="margin-top:6px">{{ c.row.description }}</div>
+      <div class="meta">Lost {{ c.row.event_date }}</div>{{ reasons(c.reasons) }}</div><div></div></div>
+{% endfor %}
+</div>
+{% endif %}
+<p style="margin-top:20px"><a class="btn ghost" href="{{ url_for('report_found') }}">Log another item</a></p>
+</div>
+{% endblock %}

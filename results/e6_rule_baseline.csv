@@ -1,0 +1,3 @@
+system,P@5,R@5,F1@5,Success@1,Success@5,MRR,NDCG@5,MAP
+"Hand rule: fewest attribute conflicts, then closest date (no training)",0.338,0.5559,0.3886,0.7725,0.94,0.8488,0.7448,0.5426
+LightGBM binary classifier (5-fold CV),0.361,0.5814,0.4118,0.8475,0.94,0.8906,0.776,0.5711

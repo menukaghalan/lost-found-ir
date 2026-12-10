@@ -1,0 +1,62 @@
+{
+  "features": [
+    "bm25_attr",
+    "bm25_attr_rel",
+    "inv_rank_attr",
+    "bm25_char",
+    "bm25_char_rel",
+    "inv_rank_char",
+    "tfidf_attr",
+    "type_match",
+    "type_conflict",
+    "q_has_type",
+    "color_match",
+    "color_similar",
+    "color_conflict",
+    "brand_match",
+    "brand_conflict",
+    "loc_match",
+    "loc_adjacent",
+    "loc_conflict",
+    "date_gap",
+    "date_impossible",
+    "date_decay",
+    "n_exact_attr",
+    "n_conflicts",
+    "doc_len",
+    "query_len"
+  ],
+  "trained_on": "400 queries / 2000 found items (seed 42)",
+  "objective": "binary (P(true match))",
+  "rounds": 300,
+  "params": {
+    "learning_rate": 0.05,
+    "num_leaves": 15,
+    "min_data_in_leaf": 20,
+    "feature_fraction": 0.9,
+    "verbose": -1,
+    "seed": 1
+  },
+  "cv_metrics": {
+    "system": "LightGBM binary classifier",
+    "P@5": 0.361,
+    "R@5": 0.5814,
+    "F1@5": 0.4118,
+    "Success@1": 0.8475,
+    "Success@5": 0.94,
+    "MRR": 0.8906,
+    "NDCG@5": 0.776,
+    "MAP": 0.5711
+  },
+  "heldout_metrics": {
+    "system": "Learning-to-rank (trained on main collection only)",
+    "P@5": 0.361,
+    "R@5": 0.5476,
+    "F1@5": 0.4008,
+    "Success@1": 0.88,
+    "Success@5": 0.9425,
+    "MRR": 0.9104,
+    "NDCG@5": 0.7717,
+    "MAP": 0.5494
+  }
+}

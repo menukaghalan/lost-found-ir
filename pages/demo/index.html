@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bronco Lost &amp; Found — live matching demo</title>
+<meta name="description" content="Describe a lost item and see which found items the Bronco Lost & Found matcher ranks first, with the reasons. Runs entirely in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%232A170B%22/%3E%3Ccircle cx=%2214%22 cy=%2214%22 r=%227%22 fill=%22none%22 stroke=%22%23E9B427%22 stroke-width=%223%22/%3E%3Cpath d=%22M19 19l6 6%22 stroke=%22%23E9B427%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  :root {
+    --ink: #2A170B; --ink2: #3A2614; --paper: #FAF6EF; --paper2: #F1EADF; --card: #FFFDF9; --line: #E6DCCB;
+    --text: #5A4636; --muted: #7A6A58; --gold: #E9B427; --gold-ink: #A8720A;
+    --ok: #2F7A4D; --ok-bg: #E7F2EA; --partial: #8A5D07; --partial-bg: #FBF0D5; --bad: #A93A2E; --bad-bg: #F8E4E1;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 'DM Sans', system-ui, sans-serif; }
+  a { color: var(--gold-ink); }
+  a:hover { color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+  /* top bar + hero */
+  .top { background: var(--ink); color: var(--paper); }
+  .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; }
+  .brand { white-space: nowrap; font-family: 'DM Serif Display', Georgia, serif; font-size: 22px; color: var(--paper); text-decoration: none; }
+  .brand span { color: var(--gold); }
+  .top nav { display: flex; gap: 22px; font-size: 15px; }
+  .top nav a { color: #D9CBB8; text-decoration: none; white-space: nowrap; }
+  .top nav a:hover, .top nav a[aria-current] { color: var(--gold); }
+  .hero { background: var(--ink); color: var(--paper); padding: 40px 0 96px; }
+  .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: var(--gold); margin: 0 0 12px; }
+  h1 { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: clamp(36px, 6vw, 60px); line-height: 1.05; letter-spacing: -1px; margin: 0 0 14px; }
+  .lead { font-size: 18px; color: #D9CBB8; max-width: 720px; margin: 0; }
+
+  /* search panel */
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 24px; margin-top: -64px;
+           box-shadow: 0 10px 30px rgba(42, 23, 11, .08); }
+  .tabs { display: inline-flex; background: var(--paper2); border-radius: 999px; padding: 4px; margin-bottom: 18px; }
+  .tabs button { border: 0; background: transparent; font: inherit; font-weight: 500; color: var(--text); padding: 8px 18px;
+                 border-radius: 999px; cursor: pointer; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  label { display: block; font-weight: 700; font-size: 14px; margin: 0 0 6px; }
+  textarea, input[type=date] { width: 100%; font: inherit; color: var(--ink); background: #fff; border: 1px solid #D8CBB6;
+                               border-radius: 10px; padding: 12px 14px; }
+  textarea { min-height: 92px; resize: vertical; }
+  textarea:focus, input:focus { border-color: var(--gold-ink); outline: none; box-shadow: 0 0 0 3px rgba(233, 180, 39, .35); }
+  .row { display: flex; gap: 16px; align-items: flex-end; margin-top: 14px; flex-wrap: wrap; }
+  .row .date { width: 200px; }
+  .hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  .go { font: inherit; font-weight: 700; background: var(--gold); color: var(--ink); border: 0; border-radius: 10px;
+        padding: 12px 26px; cursor: pointer; min-height: 48px; }
+  .go:hover:not(:disabled) { background: #F2C44A; }
+  .go:disabled { background: var(--paper2); color: var(--muted); cursor: progress; }
+  .kbd { font-size: 13px; color: var(--muted); }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .examples .lbl { font-size: 13px; color: var(--muted); margin-right: 4px; }
+  .chip { font: inherit; font-size: 14px; background: var(--paper); border: 1px solid var(--line); color: var(--ink);
+          border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .chip:hover:not(:disabled) { border-color: var(--gold-ink); }
+  .chip.random { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .chip:disabled { opacity: .5; cursor: progress; }
+  .status { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text); margin-top: 14px; min-height: 22px; }
+  .status.err { color: var(--bad); }
+  .spin { width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--gold-ink); border-radius: 50%;
+          animation: spin .8s linear infinite; flex: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation: none; border-top-color: var(--line); } }
+
+  /* tokens */
+  section.block { margin-top: 36px; }
+  h2 { font-family: 'DM Serif Display', Georgia, serif; font-weight: 400; font-size: 28px; line-height: 1.2; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+  .tokens { display: flex; flex-wrap: wrap; gap: 6px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13px; }
+  .tok { background: var(--paper2); border-radius: 6px; padding: 3px 8px; color: var(--text); }
+  .tok.attr { background: var(--ink); color: var(--gold); font-weight: 600; }
+
+  /* results */
+  .results { display: flex; flex-direction: column; gap: 12px; }
+  .res { display: grid; grid-template-columns: 36px 1fr 130px; gap: 16px; background: var(--card); border: 1px solid var(--line);
+         border-radius: var(--radius); padding: 18px 20px; }
+  .res.truth { border: 2px solid var(--ok); }
+  .rank { font-family: 'DM Serif Display', Georgia, serif; font-size: 28px; line-height: 1; color: var(--muted); }
+  .desc { margin: 0 0 6px; color: var(--ink); }
+  .meta { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+  .meta code { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; background: var(--ok); color: #fff; border-radius: 999px;
+           padding: 2px 10px; margin-bottom: 8px; }
+  .reasons { display: flex; flex-wrap: wrap; gap: 6px; }
+  .reason { font-size: 13px; border-radius: 999px; padding: 3px 10px; }
+  .reason.ok { background: var(--ok-bg); color: var(--ok); }
+  .reason.partial { background: var(--partial-bg); color: var(--partial); }
+  .reason.bad { background: var(--bad-bg); color: var(--bad); }
+  .conf { text-align: right; }
+  .pct { font-family: 'DM Serif Display', Georgia, serif; font-size: 34px; line-height: 1; }
+  .strength { font-size: 13px; color: var(--muted); margin: 4px 0 8px; }
+  .bar { height: 6px; background: var(--paper2); border-radius: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--gold-ink); }
+  .res.strong .bar i { background: var(--ok); }
+  .note { background: var(--paper2); border-radius: var(--radius); padding: 14px 18px; font-size: 14px; color: var(--text); }
+  .empty { background: var(--card); border: 1px dashed #D8CBB6; border-radius: var(--radius); padding: 28px; text-align: center; color: var(--muted); }
+
+  /* evaluation */
+  .table-wrap { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); }
+  th { font-size: 13px; color: var(--muted); font-weight: 700; background: var(--paper2); }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: 0; }
+  tr.hi td { font-weight: 700; }
+  .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .how div { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; font-size: 14px; color: var(--text); }
+  .how b { display: block; color: var(--ink); font-size: 15px; margin-bottom: 4px; }
+  footer { margin-top: 56px; padding: 28px 0 40px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+
+  @media (max-width: 720px) {
+    .res { grid-template-columns: 1fr; gap: 8px; }
+    .rank { display: none; }
+    .conf { text-align: left; display: flex; align-items: baseline; gap: 10px; }
+    .conf .bar { flex: 1; }
+    .row .date { width: 100%; }
+    .go { width: 100%; }
+    .how { grid-template-columns: 1fr; }
+    .top nav { gap: 14px; font-size: 14px; }
+    .brand { font-size: 18px; }
+    .tabs { display: flex; }
+    .tabs button { flex: 1; padding: 8px 10px; white-space: nowrap; font-size: 15px; }
+    .kbd { display: none; }
+    .panel { padding: 18px; }
+    th, td { padding: 8px 8px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../">Bronco <span>Lost &amp; Found</span></a>
+    <nav aria-label="Site">
+      <a href="./" aria-current="page">Live demo</a>
+      <a href="../">Slides</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Live demo · runs in your browser</p>
+    <h1 id="title">Describe what you lost.</h1>
+    <p class="lead">The matching engine from the app — attribute-aware tokenizer, BM25 and the trained LightGBM ranker — ranks
+      <span id="nfound">2,000</span> found items from a simulated WMU semester and says why each one might be yours. The
+      reports here come from a held-out collection the ranker never saw in training.</p>
+  </div>
+</div>
+
+<main class="wrap">
+  <form class="panel" id="form" autocomplete="off">
+    <div class="tabs" role="group" aria-label="Who are you?">
+      <button type="button" id="tab-lost" aria-pressed="true" data-kind="lost">I lost something</button>
+      <button type="button" id="tab-found" aria-pressed="false" data-kind="found">I found something</button>
+    </div>
+    <label for="q" id="q-label">What did you lose, and where?</label>
+    <textarea id="q" name="q" required placeholder="e.g. black JanSport backpack with a WMU patch, lost at Waldo Library on 10/03"></textarea>
+    <div class="row">
+      <div class="date">
+        <label for="day" id="day-label">Lost on</label>
+        <input type="date" id="day" name="day" value="2026-10-03">
+      </div>
+      <button class="go" id="go" type="submit" disabled>Loading the engine…</button>
+      <span class="kbd">or press Ctrl/⌘ + Enter</span>
+    </div>
+    <p class="hint" id="range">The simulated semester runs from September to November 2026; use a date in that range.</p>
+    <div class="examples" id="examples"></div>
+    <div class="status" id="status" role="status" aria-live="polite"><span class="spin" aria-hidden="true"></span><span id="status-text">Starting Python in your browser…</span></div>
+  </form>
+
+  <section class="block" id="tokens-block" hidden aria-labelledby="tok-h">
+    <h2 id="tok-h">How the tokenizer read it</h2>
+    <p class="sub">Words after stopword removal and stemming. <b style="color:var(--ink)">Dark chips</b> are the canonical
+      attribute tokens it added (item type, colour, brand, place, date); they are what lets “dark laptop bag” match
+      “black backpack”.</p>
+    <div class="tokens" id="tokens"></div>
+  </section>
+
+  <section class="block" id="results-block" hidden aria-labelledby="res-h">
+    <h2 id="res-h">Best matches</h2>
+    <p class="sub" id="res-sub"></p>
+    <div class="results" id="results" aria-live="polite"></div>
+  </section>
+
+  <section class="block" aria-labelledby="how-h">
+    <h2 id="how-h">How it works</h2>
+    <p class="sub">The same three stages as the web app, in Python, running in this page through Pyodide. Nothing you type leaves your computer.</p>
+    <div class="how">
+      <div><b>1 · Analyse</b>A campus lexicon turns words into canonical attributes (“CEAS” → Floyd Hall, “dark” → black or navy),
+        parses dates in any format and fixes one-letter typos.</div>
+      <div><b>2 · Retrieve</b>BM25 over the attribute tokens (top 50) plus BM25 over character 3-grams (top 20), which catches
+        spellings the lexicon has never seen.</div>
+      <div><b>3 · Re-rank</b>A LightGBM model scores each candidate from 25 features: lexical scores, matching or conflicting
+        type, colour, brand and building, and the date gap. Its output is the confidence.</div>
+    </div>
+  </section>
+
+  <section class="block" id="eval-block" hidden aria-labelledby="eval-h">
+    <h2 id="eval-h">Offline evaluation</h2>
+    <p class="sub" id="eval-sub"></p>
+    <div class="table-wrap"><table>
+      <thead><tr><th scope="col">System</th><th class="n" scope="col">Success@5</th><th class="n" scope="col">MRR</th><th class="n" scope="col">NDCG@5</th></tr></thead>
+      <tbody id="eval"></tbody>
+    </table></div>
+  </section>
+
+  <footer>
+    Bronco Lost &amp; Found · CS 6821 Information Retrieval, Western Michigan University · <a href="../">Presentation slides</a><br>
+    The data is synthetic: generated reports for a simulated semester, not real people's belongings.
+  </footer>
+</main>
+
+<script type="module">
+// Python runtime: the copy next to this page first (built by scripts/build_pages.py), the CDN only as a fallback,
+// so ad blockers or networks that block cdn.jsdelivr.net don't break the demo.
+const PYODIDE_VERSION = "314.0.8";          // keep in step with scripts/build_pages.py
+const PYODIDE_SOURCES = ["pyodide/", `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`];
+const $ = (id) => document.getElementById(id);
+const tick = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+
+// Labelled reports from the held-out collection (the model never trained on it).  Each label names the wording gap.
+const EXAMPLES = {
+  lost: [
+    ["North Face coat → “navy parka”", "L159"],
+    ["Olive Stanley bottle → “green tumbler”", "L292"],
+    ["White charger → “off-white power adapter”", "L261"],
+    ["Pink iPad, turned in next door", "L176"],
+  ],
+  found: [
+    ["“Looks like a TNF” mittens", "F0102"],
+    ["“Power brick” at CEAS", "F0525"],
+    ["Burgundy mittens → maroon gloves", "F1062"],
+  ],
+};
+const TEXT = {
+  lost: { label: "What did you lose, and where?", day: "Lost on", title: "Describe what you lost.",
+          placeholder: "e.g. black JanSport backpack with a WMU patch, lost at Waldo Library on 10/03",
+          random: "Random labelled report", heading: "Found items that could be yours" },
+  found: { label: "What did you find, and where?", day: "Found on", title: "Describe what you found.",
+           placeholder: "e.g. dark laptop bag, looks like jansport, found in Sangren on Oct 4",
+           random: "Random labelled found item", heading: "Owners who may have lost it" },
+};
+
+let py = null, demo = null, kind = "lost", truth = null, ready = false, busy = false, missRate = null;
+const built = new Set();
+
+function setStatus(msg, { spin = true, err = false } = {}) {
+  $("status").classList.toggle("err", err);
+  $("status").querySelector(".spin").style.display = spin ? "" : "none";
+  $("status-text").textContent = msg;
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function fmtDate(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
+function setBusy(b) {
+  busy = b;
+  $("go").disabled = !ready || b;
+  $("go").textContent = !ready ? "Loading the engine…" : b ? "Matching…" : "Find matches";
+  document.querySelectorAll(".chip").forEach((c) => (c.disabled = !ready || b));
+}
+
+function renderExamples() {
+  const box = $("examples");
+  box.innerHTML = '<span class="lbl">Try:</span>';
+  for (const [label, ref] of EXAMPLES[kind]) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = label;
+    b.title = "A labelled report; its true match is highlighted";
+    b.onclick = () => load(JSON.parse(demo.report(kind, ref)));
+    box.appendChild(b);
+  }
+  const r = document.createElement("button");
+  r.type = "button"; r.className = "chip random"; r.textContent = TEXT[kind].random;
+  r.title = "A report from the labelled test collection; its true match is highlighted";
+  r.onclick = () => load(JSON.parse(demo.example(kind)));
+  box.appendChild(r);
+  setBusy(busy);
+}
+
+function load(ex) {
+  if (!ex) return;
+  $("q").value = ex.text; $("day").value = ex.date; truth = ex.truth;
+  run();
+}
+
+async function ensureIndex(k) {
+  if (built.has(k)) return;
+  setStatus(k === "lost" ? "Indexing the found items…" : "Indexing the open lost reports…");
+  await tick();
+  demo.prepare(k);
+  built.add(k);
+}
+
+function switchKind(k) {
+  if (k === kind) return;
+  kind = k; truth = null;
+  for (const t of document.querySelectorAll(".tabs button")) t.setAttribute("aria-pressed", String(t.dataset.kind === k));
+  const T = TEXT[k];
+  $("q-label").textContent = T.label; $("day-label").textContent = T.day; $("title").textContent = T.title;
+  $("q").placeholder = T.placeholder; $("q").value = "";
+  $("tokens-block").hidden = true; $("results-block").hidden = true;
+  renderExamples();
+}
+
+async function run() {
+  const text = $("q").value.trim();
+  if (!ready || busy) return;
+  if (text.length < 3) { setStatus("Describe the item in a few words first.", { spin: false, err: true }); $("q").focus(); return; }
+  setBusy(true);
+  try {
+    await ensureIndex(kind);
+    setStatus("Matching…"); await tick();
+    const t0 = performance.now();
+    const out = JSON.parse(demo.search(text, $("day").value, kind, 5));
+    render(out);
+    setStatus(`Ranked in ${Math.round(performance.now() - t0)} ms.`, { spin: false });
+  } catch (e) {
+    console.error(e);
+    setStatus("Something went wrong while matching. See the browser console for details.", { spin: false, err: true });
+  } finally {
+    setBusy(false);
+  }
+}
+
+function render(out) {
+  const toks = $("tokens");
+  toks.innerHTML = out.tokens.length
+    ? out.tokens.map((t) => `<span class="tok${/^[A-Z]/.test(t) ? " attr" : ""}">${esc(t)}</span>`).join("")
+    : '<span class="sub">No searchable words left after stopword removal.</span>';
+  $("tokens-block").hidden = false;
+
+  const lostSide = kind === "lost";
+  $("res-h").textContent = TEXT[kind].heading;
+  $("res-sub").textContent = lostSide
+    ? `Found items logged on or after ${fmtDate(out.day)} (an item can't be found before it was lost), best first.`
+    : `Lost reports filed on or before ${fmtDate(out.day)}, best first. In the app, owners above 50% get an alert.`;
+  const box = $("results");
+  if (!out.results.length) {
+    box.innerHTML = '<div class="empty">No candidates. Try more detail (type, colour, building) or check the date.</div>';
+  } else {
+    box.innerHTML = out.results.map((r, i) => {
+      const pct = Math.round(100 * r.confidence);
+      const shown = pct === 0 ? "<1%" : `${pct}%`;
+      const strength = r.confidence >= 0.7 ? "strong" : r.confidence >= 0.3 ? "possible" : "weak";
+      const isTruth = truth && r.id === truth;
+      const meta = lostSide
+        ? `Found ${fmtDate(r.date)} · held at ${esc(r.held_at)} · <code>${esc(r.id)}</code>`
+        : `Lost ${fmtDate(r.date)} · report <code>${esc(r.id)}</code>`;
+      const reasons = r.reasons.map((x) => {
+        const mark = x.status === "ok" ? "✓" : x.status === "partial" ? "≈" : "✕";
+        return `<span class="reason ${x.status}">${mark} ${esc(x.field)}: ${esc(x.detail)}</span>`;
+      }).join("");
+      return `<article class="res ${strength}${isTruth ? " truth" : ""}">
+        <div class="rank" aria-hidden="true">${i + 1}</div>
+        <div>${isTruth ? `<span class="badge">✓ ${lostSide ? "The owner's actual item" : "The actual owner"}</span>` : ""}
+          <p class="desc">${esc(r.text)}</p><p class="meta">${meta}</p><div class="reasons">${reasons}</div></div>
+        <div class="conf"><div class="pct">${shown}</div><div class="strength">${strength} match</div>
+          <div class="bar" role="img" aria-label="${shown} confidence"><i style="width:${Math.max(pct, 2)}%"></i></div></div>
+      </article>`;
+    }).join("");
+  }
+  if (truth && !out.results.some((r) => r.id === truth)) {
+    box.insertAdjacentHTML("beforeend",
+      `<div class="note">The true match, <code>${esc(truth)}</code>, isn't in the top 5 for this report.${missRate ? ` That happens for about ${missRate}% of the held-out reports, usually because the true match never reaches the candidate pool.` : ""}</div>`);
+  }
+  $("results-block").hidden = false;
+  $("results-block").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+}
+
+function renderEval(info) {
+  const s = info.summary;
+  if (!s || !s.headline) return;
+  const pc = (v) => `${(100 * v).toFixed(1)}%`;
+  const ref = (s.heldout && s.heldout.length ? s.heldout : s.headline).slice(-1)[0];
+  missRate = Math.round(100 * (1 - ref["Success@5"]));
+  const rows = s.headline.map((r, i) => [r.system, r, i === s.headline.length - 1]);
+  if (s.heldout && s.heldout.length) rows.push(["LTR on a held-out collection it never trained on", s.heldout[s.heldout.length - 1], false]);
+  $("eval").innerHTML = rows.map(([name, r, hi]) =>
+    `<tr class="${hi ? "hi" : ""}"><td>${esc(name)}</td><td class="n">${pc(r["Success@5"])}</td><td class="n">${r.MRR.toFixed(3)}</td><td class="n">${r["NDCG@5"].toFixed(3)}</td></tr>`).join("");
+  $("eval-sub").textContent = `${s.n_queries} labelled lost reports against ${s.n_docs.toLocaleString()} found items. Success@5: the true item is in the top 5. The learning-to-rank row is 5-fold cross-validated.`;
+  $("eval-block").hidden = false;
+}
+
+async function startPython() {
+  let lastErr;
+  for (const [i, src] of PYODIDE_SOURCES.entries()) {
+    const base = new URL(src, location.href).href;
+    try {
+      setStatus(i === 0 ? "Starting Python in your browser…" : "Retrying with the Python runtime from the CDN…");
+      const { loadPyodide } = await import(base + "pyodide.mjs");
+      const runtime = await loadPyodide({ indexURL: base });
+      setStatus("Loading NumPy and NLTK…");
+      await runtime.loadPackage(["numpy", "nltk"]);
+      return runtime;
+    } catch (e) {
+      console.warn(`Pyodide from ${base} failed:`, e);
+      lastErr = e;
+    }
+  }
+  throw lastErr;
+}
+
+async function boot() {
+  if (typeof WebAssembly !== "object") {
+    setStatus("This browser can't run WebAssembly, which the demo needs. Try a current Chrome, Firefox, Edge or Safari.", { spin: false, err: true });
+    return;
+  }
+  try {
+    py = await startPython();
+    setStatus("Unpacking the engine and data…");
+    const res = await fetch("app.zip");
+    if (!res.ok) throw new Error(`app.zip: HTTP ${res.status}`);
+    py.unpackArchive(await res.arrayBuffer(), "zip", { extractDir: "/home/pyodide/lf" });
+    py.runPython("import os, sys\nos.chdir('/home/pyodide/lf')\nsys.path.insert(0, '/home/pyodide/lf')\nimport demo");
+    demo = py.globals.get("demo");
+    const info = JSON.parse(demo.info());
+    $("nfound").textContent = info.found.toLocaleString();
+    $("range").textContent = `Items in this demo were found between ${fmtDate(info.first)} and ${fmtDate(info.last)}; use a date in that range.`;
+    renderEval(info);
+    await ensureIndex("lost");
+    ready = true;
+    setBusy(false);
+    setStatus("Ready. Describe an item or pick an example.", { spin: false });
+  } catch (e) {
+    console.error(e);
+    const why = String((e && e.message) || e).split("\n")[0].slice(0, 220);
+    setStatus(`Couldn't start the matching engine (${why}). Try reloading, or a current Chrome, Firefox or Safari; on a phone, try a computer.`, { spin: false, err: true });
+  }
+}
+
+for (const t of document.querySelectorAll(".tabs button")) t.addEventListener("click", () => switchKind(t.dataset.kind));
+$("form").addEventListener("submit", (e) => { e.preventDefault(); run(); });
+$("q").addEventListener("input", () => { truth = null; });
+$("q").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); } });
+renderExamples();
+boot();
+</script>
+</body>
+</html>

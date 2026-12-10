@@ -1,0 +1,5 @@
+system,P@5,R@5,F1@5,Success@1,Success@5,MRR,NDCG@5,MAP
+"Baseline: Std tokenizer, TF-IDF",0.123,0.214,0.1445,0.195,0.455,0.3198,0.2678,0.1809
+Best text pipeline: Attr|NoStem|Stop|BM25,0.1715,0.3068,0.2025,0.3625,0.635,0.4816,0.4032,0.2778
++ date filter + recency prior,0.2595,0.4376,0.301,0.515,0.7775,0.6309,0.5533,0.4232
+"Learning-to-rank (LightGBM, 5-fold CV)",0.361,0.5814,0.4118,0.8475,0.94,0.8906,0.776,0.5711

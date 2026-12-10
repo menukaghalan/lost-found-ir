@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf with context %}
+{% block body %}
+<div style="max-width:760px">
+{% if kind == 'lost' %}
+<h1>Report a lost item</h1>
+<p class="sub">Describe it the way you'd describe it to a friend. Brand, colour, stickers, what's inside and where you last had it all help the matcher.</p>
+{% else %}
+<h1>Log a found item</h1>
+<p class="sub">Thank you! As soon as you submit, we check it against every open lost report and alert likely owners.</p>
+{% endif %}
+{% if errors %}<div class="alert err"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" class="card" enctype="multipart/form-data">
+  {{ csrf() }}
+  <div class="field">
+    <label for="description">Description</label>
+    <textarea id="description" name="description" required minlength="8"
+      placeholder="{{ 'e.g. Black JanSport backpack with a WMU patch on the front and a MacBook inside. Left it on the 2nd floor of Waldo.' if kind=='lost' else 'e.g. Dark backpack, looks like JanSport, WMU patch. Found by the elevators on the 2nd floor.' }}">{{ form.get('description','') }}</textarea>
+  </div>
+  <div class="fields">
+    <div class="field"><label for="category">Item type <span class="hint">optional</span></label>
+      <select id="category" name="category"><option value="">Not sure</option>
+        {% for k, v in CATEGORIES.items() %}<option value="{{ k }}" {{ 'selected' if form.get('category')==k }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="color">Main colour <span class="hint">optional</span></label>
+      <select id="color" name="color"><option value="">Not sure</option>
+        {% for c in COLORS %}<option value="{{ c }}" {{ 'selected' if form.get('color')==c }}>{{ c|capitalize }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="building">{{ 'Where you think you lost it' if kind=='lost' else 'Where you found it' }}</label>
+      <select id="building" name="building"><option value="">Not sure</option>
+        {% for k, v in BUILDINGS.items() %}<option value="{{ k }}" {{ 'selected' if form.get('building')==k }}>{{ v }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="event_date">{{ 'Date lost' if kind=='lost' else 'Date found' }}</label>
+      <input type="date" id="event_date" name="event_date" max="{{ today }}" value="{{ form.get('event_date', today) }}"></div>
+  </div>
+  {% if kind == 'lost' %}
+  <div class="field"><label for="contact">Email or phone <span class="hint">only staff can see this; we use it to alert you</span></label>
+    <input id="contact" name="contact" required placeholder="you@wmich.edu" value="{{ form.get('contact','') }}"></div>
+  <button class="btn">Find my item</button>
+  {% else %}
+  <div class="fields">
+    <div class="field"><label for="dropoff">Where did you leave it?</label>
+      <select id="dropoff" name="dropoff">{% for d in DESKS %}<option {{ 'selected' if form.get('dropoff')==d }}>{{ d }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="photo">Photo <span class="hint">optional, staff-only</span></label>
+      <input type="file" id="photo" name="photo" accept="image/*"></div>
+  </div>
+  <p class="meta" style="margin-top:-4px">Photos are never shown publicly, so only the real owner can describe the details.</p>
+  <button class="btn">Log item and find the owner</button>
+  {% endif %}
+</form>
+</div>
+{% endblock %}

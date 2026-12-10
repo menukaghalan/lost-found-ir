@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Browse found items</h1>
+<p class="sub">Everything turned in and not yet claimed. Search in your own words: the same matching engine handles synonyms and typos.</p>
+<form method="get" class="card" style="display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px">
+  <input name="q" value="{{ q }}" placeholder="e.g. blue hydroflask rec center">
+  <select name="category"><option value="">Any type</option>{% for k, v in CATEGORIES.items() %}<option value="{{ k }}" {{ 'selected' if cat==k }}>{{ v }}</option>{% endfor %}</select>
+  <select name="building"><option value="">Anywhere</option>{% for k, v in BUILDINGS.items() %}<option value="{{ k }}" {{ 'selected' if bld==k }}>{{ v }}</option>{% endfor %}</select>
+  <button class="btn">Search</button>
+</form>
+<h2>{{ results|length }} item{{ 's' if results|length != 1 }}{{ ' for "' ~ q ~ '"' if q }}</h2>
+<div class="card">
+{% for r in results %}
+  <div style="padding:11px 0;{{ 'border-top:1px solid var(--line)' if not loop.first }}">
+    <a href="{{ url_for('item', item_id=r.id) }}">{{ r.description }}</a>
+    <div class="meta">Found {{ r.event_date }} · held at {{ r.dropoff }}</div>
+  </div>
+{% else %}<p class="meta">No found items match that yet. <a href="{{ url_for('report_lost') }}">File a lost report</a> and we'll alert you when one does.</p>{% endfor %}
+</div>
+{% endblock %}
